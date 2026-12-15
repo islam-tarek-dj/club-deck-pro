@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>PRO DJ MOBILE — FLX4 Wireless Controller</title>
+  <!-- PeerJS for Zero-Latency WebRTC Connection -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <!-- HTML5 QR Code Scanner -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg-chassis: #111215;
+      --bg-panel: #181a1f;
+      --bg-deck: #141519;
+      --border-subtle: #2a2d35;
+      --accent-orange: #ff6b00;
+      --accent-gold: #f5a623;
+      --accent-cyan: #00e5ff;
+      --accent-green: #00e676;
+      --accent-red: #ff1744;
+      --text-main: #f1f3f5;
+      --text-dim: #868e96;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+    }
+
+    body {
+      background: var(--bg-chassis);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Portrait Warning Overlay */
+    #rotate-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #0b0c0e;
+      z-index: 9999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    @media screen and (orientation: portrait) {
+      #rotate-overlay { display: flex; }
+    }
+    .rotate-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      animation: tilt 1.5s infinite ease-in-out;
+    }
+    @keyframes tilt {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-90deg); }
+    }
+
+    /* Top Bar */
+    .top-bar {
+      height: 36px;
+      background: #0d0e11;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 11px;
+    }
+    .brand-title {
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--accent-gold);
+    }
+    .brand-title span { color: #fff; font-weight: 400; }
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .conn-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #1d2026;
+      padding: 3px 8px;
+      border-radius: 12px;
+      border: 1px solid #2e323b;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-red);
+    }
+    .dot.connected {
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+    }
+    .btn-connect {
+      background: linear-gradient(135deg, var(--accent-orange), var(--accent-gold));
+      color: #000;
+      font-weight: 700;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    /* Main Controller Grid */
+    .controller-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1.15fr;
+      gap: 6px;
+      padding: 6px;
+      height: calc(100vh - 36px);
+    }
+
+    /* Deck Styling */
+    .deck {
+      background: var(--bg-deck);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .deck-top-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+    .mini-btn {
+      background: #22252c;
+      border: 1px solid #353945;
+      color: var(--text-main);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 4px 6px;
+      border-radius: 4px;
+      text-align: center;
+      min-width: 34px;
+    }
+    .mini-btn.orange-outline { border-color: var(--accent-orange); color: var(--accent-orange); }
+    .mini-btn.active {
+      background: var(--accent-orange);
+      color: #000;
+      box-shadow: 0 0 8px rgba(255, 107, 0, 0.6);
+    }
+    .mini-btn.cyan.active {
+      background: var(--accent-cyan);
+      color: #000;
+      box-shadow: 0 0 8px rgba(0, 229, 255, 0.6);
+    }
+
+    /* Jog Wheel + Tempo Row */
+    .jog-section {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      flex: 1;
+      margin: 4px 0;
+    }
+    .jog-wheel {
+      width: 126px;
+      height: 126px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, #1c1e24 0%, #0d0e11 65%, #2c303a 100%);
+      border: 3px solid #383c47;
+      box-shadow: inset 0 0 15px #000, 0 4px 12px rgba(0,0,0,0.7);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .jog-platter {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle, #181a1f 0px, #181a1f 3px, #111216 4px, #111216 6px);
+      border: 2px solid #2b2f38;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .jog-center {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #0a0b0d;
+      border: 2px solid var(--accent-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--accent-gold);
+    }
+    .jog-marker {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 14px;
+      background: var(--accent-orange);
+      border-radius: 2px;
+      box-shadow: 0 0 6px var(--accent-orange);
+    }
+
+    /* Tempo Fader */
+    .tempo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 115px;
+      justify-content: space-between;
+    }
+    .tempo-label { font-size: 8px; color: var(--text-dim); font-weight: 700; }
+    .fader-track {
+      width: 24px;
+      height: 92px;
+      background: #0b0c0e;
+      border: 1px solid #2c303a;
+      border-radius: 4px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+    .fader-line {
+      width: 2px;
+      height: 100%;
+      background: #2f333d;
+    }
+    .fader-cap {
+      position: absolute;
+      width: 22px;
+      height: 14px;
+      background: linear-gradient(180deg, #4a4f5c, #23262e);
+      border: 1px solid #6c7385;
+      border-radius: 2px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fader-cap::after {
+      content: "";
+      width: 14px;
+      height: 2px;
+      background: #fff;
+    }
+
+    /* Bottom Deck Section: Transport + Performance Pads */
+    .deck-bottom {
+      display: flex;
+      gap: 6px;
+      align-items: flex-end;
+    }
+    .transport-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .round-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #1d2026;
+      border: 2px solid #454a57;
+      color: #fff;
+      font-size: 8px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .round-btn.cue { border-color: var(--accent-orange); color: var(--accent-orange); }
+    .round-btn.cue.active { background: var(--accent-orange); color: #000; }
+    .round-btn.play { border-color: var(--accent-green); color: var(--accent-green); }
+    .round-btn.play.active { background: var(--accent-green); color: #000; box-shadow: 0 0 10px rgba(0,230,118,0.5); }
+
+    .pads-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .pad-modes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+    }
+    .mode-pill {
+      background: #20232a;
+      font-size: 6.5px;
+      text-align: center;
+      padding: 2px 0;
+      border-radius: 2px;
+      color: var(--text-dim);
+      font-weight: 700;
+    }
+    .mode-pill.active { background: var(--accent-gold); color: #000; }
+    .pads-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .perf-pad {
+      height: 28px;
+      background: #1f2229;
+      border: 1px solid #3a3f4b;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .perf-pad.lit {
+      border-color: var(--accent-orange);
+      background: rgba(255, 107, 0, 0.25);
+      color: #fff;
+      box-shadow: inset 0 0 6px var(--accent-orange);
+    }
+
+    /* Center Mixer Section */
+    .mixer {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .mixer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #262932;
+      padding-bottom: 4px;
+    }
+    .load-btn {
+      background: #252830;
+      border: 1px solid #444957;
+      color: #fff;
+      font-size: 8px;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 3px;
+    }
+
+    /* EQ & Knobs Matrix */
+    .mixer-channels {
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.85fr;
+      gap: 4px;
+      flex: 1;
+      margin: 4px 0;
+    }
+    .ch-strip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-around;
+      background: #131519;
+      border-radius: 5px;
+      padding: 3px 2px;
+      border: 1px solid #23262f;
+    }
+    .knob-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+    .knob {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #3d424f, #16181d);
+      border: 1.5px solid #525866;
+      position: relative;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.6);
+    }
+    .knob::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 7px;
+      background: var(--accent-gold);
+      border-radius: 1px;
+    }
+    .knob.cfx { border-color: var(--accent-cyan); }
+    .knob.cfx::after { background: var(--accent-cyan); }
+    .knob-label { font-size: 7px; color: var(--text-dim); font-weight: 700; }
+
+    /* Beat FX Strip */
+    .fx-strip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background: #131519;
+      border-radius: 5px;
+      padding: 4px 2px;
+      border: 1px solid #23262f;
+    }
+    .fx-title { font-size: 7.5px; font-weight: 800; color: var(--accent-gold); }
+    .fx-on-btn {
+      width: 100%;
+      padding: 5px 0;
+      background: #22252d;
+      border: 1px solid var(--accent-orange);
+      color: var(--accent-orange);
+      font-size: 8px;
+      font-weight: 800;
+      border-radius: 4px;
+      text-align: center;
+    }
+    .fx-on-btn.active {
+      background: var(--accent-orange);
+      color: #000;
+    }
+
+    /* Mixer Faders & Crossfader */
+    .mixer-faders {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .vol-faders-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+    .vol-fader-track {
+      width: 28px;
+      height: 64px;
+      background: #0b0c0e;
+      border: 1px solid #2d313c;
+      border-radius: 4px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+    .vol-fader-cap {
+      position: absolute;
+      width: 26px;
+      height: 14px;
+      background: linear-gradient(180deg, #555b6b, #262932);
+      border: 1px solid #7d8599;
+      border-radius: 2px;
+      top: 10%;
+    }
+    .crossfader-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .xfader-track {
+      width: 88%;
+      height: 24px;
+      background: #0b0c0e;
+      border: 1px solid #2d313c;
+      border-radius: 4px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .xfader-cap {
+      position: absolute;
+      width: 18px;
+      height: 22px;
+      background: linear-gradient(90deg, #555b6b, #262932);
+      border: 1px solid var(--accent-gold);
+      border-radius: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    /* Modal for QR / Pairing */
+    #pair-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.88);
+      z-index: 5000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: #181a20;
+      border: 1px solid var(--accent-gold);
+      border-radius: 12px;
+      padding: 16px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+    }
+    .modal-card h3 { color: var(--accent-gold); margin-bottom: 8px; font-size: 15px; }
+    #qr-reader { width: 100%; border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
+    .manual-row { display: flex; gap: 6px; margin-top: 8px; }
+    .manual-row input {
+      flex: 1;
+      background: #0e1013;
+      border: 1px solid #353945;
+      color: #fff;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .modal-close {
+      margin-top: 10px;
+      background: #2b2f3a;
+      color: #fff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Rotate Warning -->
+  <div id="rotate-overlay">
+    <div class="rotate-icon">📱</div>
+    <h2 style="color: var(--accent-gold); margin-bottom: 8px;">اقلب الموبايل بالعرض (Landscape)</h2>
+    <p style="color: var(--text-dim); font-size: 13px;">عشان تظهر لوحة التحكم كاملة بنفس مقاسات Pioneer DDJ-FLX4</p>
+  </div>
+
+  <!-- Top Header -->
+  <div class="top-bar">
+    <div class="brand-title">PRO DJ <span>// FLX4 WIRELESS DECK</span></div>
+    <div class="status-group">
+      <div class="conn-badge">
+        <div class="dot" id="status-dot"></div>
+        <span id="status-text">Disconnected</span>
+      </div>
+      <button class="btn-connect" onclick="openPairModal()">📷 Scan Laptop QR</button>
+    </div>
+  </div>
+
+  <!-- Main Controller Chassis -->
+  <div class="controller-body">
+
+    <!-- ==================== DECK 1 (LEFT) ==================== -->
+    <div class="deck" id="deck-1">
+      <div class="deck-top-controls">
+        <div style="display:flex; gap:3px;">
+          <div class="mini-btn orange-outline" data-cmd="deck1:loopIn">IN</div>
+          <div class="mini-btn orange-outline" data-cmd="deck1:loopOut">OUT</div>
+          <div class="mini-btn" data-toggle="true" data-cmd="deck1:loop4">4 BEAT</div>
+        </div>
+        <div class="mini-btn cyan" data-toggle="true" data-cmd="deck1:sync">SYNC</div>
+      </div>
+
+      <div class="jog-section">
+        <div class="jog-wheel" data-jog="1">
+          <div class="jog-platter" id="platter-1">
+            <div class="jog-marker"></div>
+            <div class="jog-center">DECK 1</div>
+          </div>
+        </div>
+        <div class="tempo-wrap">
+          <span class="tempo-label">TEMPO</span>
+          <div class="fader-track" data-fader="deck1:tempo" data-axis="y">
+            <div class="fader-line"></div>
+            <div class="fader-cap" style="top: 50%;"></div>
+          </div>
+          <span class="tempo-label" id="tempo-val-1">0.0%</span>
+        </div>
+      </div>
+
+      <div class="deck-bottom">
+        <div class="transport-col">
+          <div class="mini-btn" data-hold="true" data-cmd="deck1:shift" style="font-size:7px;">SHIFT</div>
+          <div class="round-btn cue" data-cmd="deck1:cue">CUE</div>
+          <div class="round-btn play" data-toggle="true" data-cmd="deck1:play">▶/❚❚</div>
+        </div>
+        <div class="pads-area">
+          <div class="pad-modes">
+            <div class="mode-pill active">HOT CUE</div>
+            <div class="mode-pill">PAD FX</div>
+            <div class="mode-pill">JUMP</div>
+            <div class="mode-pill">SAMPLER</div>
+          </div>
+          <div class="pads-grid">
+            <div class="perf-pad" data-pad="1:1">1</div>
+            <div class="perf-pad" data-pad="1:2">2</div>
+            <div class="perf-pad" data-pad="1:3">3</div>
+            <div class="perf-pad" data-pad="1:4">4</div>
+            <div class="perf-pad" data-pad="1:5">5</div>
+            <div class="perf-pad" data-pad="1:6">6</div>
+            <div class="perf-pad" data-pad="1:7">7</div>
+            <div class="perf-pad" data-pad="1:8">8</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CENTER MIXER ==================== -->
+    <div class="mixer">
+      <div class="mixer-top">
+        <div class="load-btn" data-cmd="deck1:load">LOAD 1</div>
+        <div class="knob-unit">
+          <div class="knob" data-knob="master" data-val="0.8"></div>
+          <span class="knob-label">MASTER</span>
+        </div>
+        <div class="load-btn" data-cmd="deck2:load">LOAD 2</div>
+      </div>
+
+      <div class="mixer-channels">
+        <!-- Channel 1 EQ -->
+        <div class="ch-strip">
+          <div class="knob-unit"><div class="knob" data-knob="ch1:trim" data-val="0.5"></div><span class="knob-label">TRIM</span></div>
+          <div class="knob-unit"><div class="knob" data-knob="ch1:hi" data-val="0.5"></div><span class="knob-label">HI</span></div>
+          <div class="knob-unit"><div class="knob" data-knob="ch1:mid" data-val="0.5"></div><span class="knob-label">MID</span></div>
+          <div class="knob-unit"><div class="knob" data-knob="ch1:low" data-val="0.5"></div><span class="knob-label">LOW</span></div>
+          <div class="knob-unit"><div class="knob cfx" data-knob="ch1:cfx" data-val="0.5"></div><span class="knob-label">CFX</span></div>
+        </div>
+
+        <!-- Channel 2 EQ -->
+        <div class="ch-strip">
+          <div class="knob-unit"><div class="knob" data-knob="ch2:trim" data-val="0.5"></div><span class="knob-label">TRIM</span></div>
+          <div class="knob-unit"><div class="knob" data-knob="ch2:hi" data-val="0.5"></div><span class="knob-label">HI</span></div>
+          <div class="knob-unit"><div class="knob" data-knob="ch2:mid" data-val="0.5"></div><span class="knob-label">MID</span></div>
+          <div class="knob-unit"><div class="knob" data-knob="ch2:low" data-val="0.5"></div><span class="knob-label">LOW</span></div>
+          <div class="knob-unit"><div class="knob cfx" data-knob="ch2:cfx" data-val="0.5"></div><span class="knob-label">CFX</span></div>
+        </div>
+
+        <!-- Beat FX -->
+        <div class="fx-strip">
+          <span class="fx-title">BEAT FX</span>
+          <div class="mini-btn" data-cmd="fx:select" style="width:100%; font-size:7px;">ECHO ▾</div>
+          <div class="mini-btn" data-cmd="fx:ch" style="width:100%; font-size:7px;">CH 1/2</div>
+          <div class="knob-unit">
+            <div class="knob" data-knob="fx:depth" data-val="0.5"></div>
+            <span class="knob-label">DEPTH</span>
+          </div>
+          <div class="fx-on-btn" data-toggle="true" data-cmd="fx:toggle">ON/OFF</div>
+        </div>
+      </div>
+
+      <!-- Volume Faders & Crossfader -->
+      <div class="mixer-faders">
+        <div class="vol-faders-row">
+          <div class="mini-btn" data-toggle="true" data-cmd="ch1:cue" style="font-size:7px;">CUE 1</div>
+          <div class="vol-fader-track" data-fader="ch1:vol" data-axis="y">
+            <div class="fader-line"></div>
+            <div class="vol-fader-cap" style="top: 10%;"></div>
+          </div>
+          <div class="vol-fader-track" data-fader="ch2:vol" data-axis="y">
+            <div class="fader-line"></div>
+            <div class="vol-fader-cap" style="top: 10%;"></div>
+          </div>
+          <div class="mini-btn" data-toggle="true" data-cmd="ch2:cue" style="font-size:7px;">CUE 2</div>
+        </div>
+        <div class="crossfader-wrap">
+          <div class="xfader-track" data-fader="crossfader" data-axis="x">
+            <div class="xfader-cap"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== DECK 2 (RIGHT) ==================== -->
+    <div class="deck" id="deck-2">
+      <div class="deck-top-controls">
+        <div class="mini-btn cyan" data-toggle="true" data-cmd="deck2:sync">SYNC</div>
+        <div style="display:flex; gap:3px;">
+          <div class="mini-btn orange-outline" data-cmd="deck2:loopIn">IN</div>
+          <div class="mini-btn orange-outline" data-cmd="deck2:loopOut">OUT</div>
+          <div class="mini-btn" data-toggle="true" data-cmd="deck2:loop4">4 BEAT</div>
+        </div>
+      </div>
+
+      <div class="jog-section">
+        <div class="tempo-wrap">
+          <span class="tempo-label">TEMPO</span>
+          <div class="fader-track" data-fader="deck2:tempo" data-axis="y">
+            <div class="fader-line"></div>
+            <div class="fader-cap" style="top: 50%;"></div>
+          </div>
+          <span class="tempo-label" id="tempo-val-2">0.0%</span>
+        </div>
+        <div class="jog-wheel" data-jog="2">
+          <div class="jog-platter" id="platter-2">
+            <div class="jog-marker"></div>
+            <div class="jog-center">DECK 2</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="deck-bottom">
+        <div class="pads-area">
+          <div class="pad-modes">
+            <div class="mode-pill active">HOT CUE</div>
+            <div class="mode-pill">PAD FX</div>
+            <div class="mode-pill">JUMP</div>
+            <div class="mode-pill">SAMPLER</div>
+          </div>
+          <div class="pads-grid">
+            <div class="perf-pad" data-pad="2:1">1</div>
+            <div class="perf-pad" data-pad="2:2">2</div>
+            <div class="perf-pad" data-pad="2:3">3</div>
+            <div class="perf-pad" data-pad="2:4">4</div>
+            <div class="perf-pad" data-pad="2:5">5</div>
+            <div class="perf-pad" data-pad="2:6">6</div>
+            <div class="perf-pad" data-pad="2:7">7</div>
+            <div class="perf-pad" data-pad="2:8">8</div>
+          </div>
+        </div>
+        <div class="transport-col">
+          <div class="mini-btn" data-hold="true" data-cmd="deck2:shift" style="font-size:7px;">SHIFT</div>
+          <div class="round-btn cue" data-cmd="deck2:cue">CUE</div>
+          <div class="round-btn play" data-toggle="true" data-cmd="deck2:play">▶/❚❚</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- QR Pairing Modal -->
+  <div id="pair-modal">
+    <div class="modal-card">
+      <h3>ربط الموبايل باللابتوب (QR Code)</h3>
+      <div id="qr-reader"></div>
+      <div style="font-size:11px; color:var(--text-dim);">أو اكتب كود الجلسة الظاهر على اللابتوب:</div>
+      <div class="manual-row">
+        <input type="text" id="laptop-peer-id" placeholder="مثال: PRODJ-8492" />
+        <button class="btn-connect" onclick="connectManual()">اتصال</button>
+      </div>
+      <button class="modal-close" onclick="closePairModal()">إغلاق</button>
+    </div>
+  </div>
+
+  <script>
+    // ================= PEERJS WIRELESS LINK =================
+    let peer = new Peer();
+    let conn = null;
+    let html5QrCode = null;
+
+    function sendEvent(type, control, value) {
+      if (navigator.vibrate) navigator.vibrate(8); // Haptic feedback
+      if (conn && conn.open) {
+        conn.send({ type, control, value, ts: Date.now() });
+      }
+    }
+
+    function connectToLaptop(targetId) {
+      if (!targetId) return;
+      document.getElementById('status-text').innerText = 'Connecting...';
+      conn = peer.connect(targetId.trim(), { reliable: false });
+      conn.on('open', () => {
+        document.getElementById('status-dot').classList.add('connected');
+        document.getElementById('status-text').innerText = 'Connected: ' + targetId;
+        closePairModal();
+      });
+      conn.on('close', () => {
+        document.getElementById('status-dot').classList.remove('connected');
+        document.getElementById('status-text').innerText = 'Disconnected';
+      });
+    }
+
+    // Auto-connect if opened directly via QR URL (?session=PRODJ-XXXX)
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const session = params.get('session');
+      if (session) {
+        peer.on('open', () => connectToLaptop(session));
+      }
+    });
+
+    function openPairModal() {
+      document.getElementById('pair-modal').style.display = 'flex';
+      html5QrCode = new Html5Qrcode("qr-reader");
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 200, height: 200 } },
+        (decodedText) => {
+          // Supports either raw ID or full URL with ?session=ID
+          let id = decodedText;
+          if (decodedText.includes('session=')) {
+            id = new URL(decodedText).searchParams.get('session');
+          }
+          connectToLaptop(id);
+        }
+      ).catch(err => console.log("Camera error:", err));
+    }
+
+    function closePairModal() {
+      document.getElementById('pair-modal').style.display = 'none';
+      if (html5QrCode) {
+        html5QrCode.stop().catch(() => {});
+      }
+    }
+
+    function connectManual() {
+      const id = document.getElementById('laptop-peer-id').value;
+      connectToLaptop(id);
+    }
+
+    // ================= MULTI-TOUCH FADERS =================
+    document.querySelectorAll('[data-fader]').forEach(track => {
+      const axis = track.dataset.axis;
+      const control = track.dataset.fader;
+      const cap = track.querySelector('.fader-cap, .vol-fader-cap, .xfader-cap');
+
+      const updateFader = (touch) => {
+        const rect = track.getBoundingClientRect();
+        let ratio = 0;
+        if (axis === 'y') {
+          ratio = (touch.clientY - rect.top) / rect.height;
+          ratio = Math.max(0, Math.min(1, ratio));
+          cap.style.top = (ratio * 100) + '%';
+          // Invert so top = 1.0, bottom = 0.0
+          const val = +(1 - ratio).toFixed(3);
+          if (control === 'deck1:tempo') {
+            document.getElementById('tempo-val-1').innerText = ((val - 0.5) * 16).toFixed(1) + '%';
+          } else if (control === 'deck2:tempo') {
+            document.getElementById('tempo-val-2').innerText = ((val - 0.5) * 16).toFixed(1) + '%';
+          }
+          sendEvent('fader', control, val);
+        } else {
+          ratio = (touch.clientX - rect.left) / rect.width;
+          ratio = Math.max(0, Math.min(1, ratio));
+          cap.style.left = (ratio * 100) + '%';
+          sendEvent('fader', control, +ratio.toFixed(3));
+        }
+      };
+
+      track.addEventListener('touchstart', e => {
+        e.preventDefault();
+        updateFader(e.targetTouches[0]);
+      }, { passive: false });
+
+      track.addEventListener('touchmove', e => {
+        e.preventDefault();
+        updateFader(e.targetTouches[0]);
+      }, { passive: false });
+    });
+
+    // ================= ROTARY KNOBS =================
+    document.querySelectorAll('.knob').forEach(knob => {
+      let startY = 0;
+      let val = parseFloat(knob.dataset.val || 0.5);
+      const setKnobVisual = (v) => {
+        const deg = (v - 0.5) * 270; // -135deg to +135deg
+        knob.style.transform = `rotate(${deg}deg)`;
+      };
+      setKnobVisual(val);
+
+      knob.addEventListener('touchstart', e => {
+        e.preventDefault();
+        startY = e.targetTouches[0].clientY;
+      }, { passive: false });
+
+      knob.addEventListener('touchmove', e => {
+        e.preventDefault();
+        const dy = startY - e.targetTouches[0].clientY;
+        startY = e.targetTouches[0].clientY;
+        val = Math.max(0, Math.min(1, val + dy * 0.008));
+        knob.dataset.val = val;
+        setKnobVisual(val);
+        sendEvent('knob', knob.dataset.knob, +val.toFixed(3));
+      }, { passive: false });
+
+      // Double tap to reset knob to center
+      let lastTap = 0;
+      knob.addEventListener('touchend', () => {
+        const now = Date.now();
+        if (now - lastTap < 280) {
+          val = 0.5;
+          setKnobVisual(val);
+          sendEvent('knob', knob.dataset.knob, 0.5);
+        }
+        lastTap = now;
+      });
+    });
+
+    // ================= JOG WHEELS (SCRATCH & NUDGE) =================
+    document.querySelectorAll('.jog-wheel').forEach(jog => {
+      const deckNum = jog.dataset.jog;
+      const platter = document.getElementById('platter-' + deckNum);
+      let lastAngle = null;
+      let rotation = 0;
+
+      const getAngle = (touch) => {
+        const rect = jog.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        return Math.atan2(touch.clientY - cy, touch.clientX - cx) * (180 / Math.PI);
+      };
+
+      jog.addEventListener('touchstart', e => {
+        e.preventDefault();
+        lastAngle = getAngle(e.targetTouches[0]);
+        sendEvent('jogTouch', `deck${deckNum}`, true);
+      }, { passive: false });
+
+      jog.addEventListener('touchmove', e => {
+        e.preventDefault();
+        const currentAngle = getAngle(e.targetTouches[0]);
+        let delta = currentAngle - lastAngle;
+        if (delta > 180) delta -= 360;
+        if (delta < -180) delta += 360;
+        lastAngle = currentAngle;
+        rotation += delta;
+        platter.style.transform = `rotate(${rotation}deg)`;
+        sendEvent('jogMove', `deck${deckNum}`, +delta.toFixed(2));
+      }, { passive: false });
+
+      jog.addEventListener('touchend', () => {
+        lastAngle = null;
+        sendEvent('jogTouch', `deck${deckNum}`, false);
+      });
+    });
+
+    // ================= BUTTONS & PERFORMANCE PADS =================
+    document.querySelectorAll('[data-cmd]').forEach(btn => {
+      btn.addEventListener('touchstart', e => {
+        e.preventDefault();
+        const cmd = btn.dataset.cmd;
+        if (btn.dataset.toggle === 'true') {
+          const isActive = btn.classList.toggle('active');
+          sendEvent('button', cmd, isActive);
+        } else {
+          btn.classList.add('active');
+          sendEvent('button', cmd, true);
+        }
+      }, { passive: false });
+
+      btn.addEventListener('touchend', () => {
+        if (btn.dataset.toggle !== 'true') {
+          btn.classList.remove('active');
+          if (btn.dataset.hold === 'true') {
+            sendEvent('button', btn.dataset.cmd, false);
+          }
+        }
+      });
+    });
+
+    document.querySelectorAll('.perf-pad').forEach(pad => {
+      pad.addEventListener('touchstart', e => {
+        e.preventDefault();
+        pad.classList.toggle('lit');
+        sendEvent('pad', pad.dataset.pad, pad.classList.contains('lit'));
+      }, { passive: false });
+    });
+  </script>
+</body>
+</html>
