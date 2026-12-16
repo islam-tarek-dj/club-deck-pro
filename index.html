@@ -2,20 +2,27 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="سلوم">
     <meta name="theme-color" content="#050811">
     <title>سلوم | المساعد المنزلي الذكي</title>
-    
+
+    <!-- PWA Manifest & Icons -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Google Fonts: Cairo & Tajawal -->
+
+    <!-- Google Fonts: Cairo & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    
+
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
@@ -42,7 +49,7 @@
         /* Ambient Background Grid */
         .ambient-grid {
             background-size: 40px 40px;
-            background-image: 
+            background-image:
                 linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
                 linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
         }
@@ -223,7 +230,7 @@
             </div>
 
             <!-- Always Listening Wake-Word Switch -->
-            <button id="wakeWordToggleBtn" onclick="toggleContinuousListening()" 
+            <button id="wakeWordToggleBtn" onclick="toggleContinuousListening()"
                 class="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-800/70 hover:bg-slate-800 transition text-xs sm:text-sm font-bold"
                 title="تفعيل الاستماع المستمر لكلمة يا سلوم">
                 <span id="wakeWordDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
@@ -259,7 +266,7 @@
 
                     <div class="grid grid-cols-2 lg:grid-cols-1 gap-2.5">
                         <!-- Living Room Light -->
-                        <button id="device-light" onclick="toggleSmartDevice('light')" 
+                        <button id="device-light" onclick="toggleSmartDevice('light')"
                             class="glass-panel rounded-xl p-3 flex items-center justify-between text-right transition hover:border-cyan-500/40">
                             <div class="flex items-center gap-3">
                                 <div id="icon-light" class="w-10 h-10 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center text-lg transition">
@@ -274,7 +281,7 @@
                         </button>
 
                         <!-- AC Control -->
-                        <button id="device-ac" onclick="toggleSmartDevice('ac')" 
+                        <button id="device-ac" onclick="toggleSmartDevice('ac')"
                             class="glass-panel rounded-xl p-3 flex items-center justify-between text-right transition hover:border-cyan-500/40">
                             <div class="flex items-center gap-3">
                                 <div id="icon-ac" class="w-10 h-10 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center text-lg transition">
@@ -289,7 +296,7 @@
                         </button>
 
                         <!-- Cinema Mode -->
-                        <button id="device-cinema" onclick="toggleSmartDevice('cinema')" 
+                        <button id="device-cinema" onclick="toggleSmartDevice('cinema')"
                             class="glass-panel rounded-xl p-3 flex items-center justify-between text-right transition hover:border-purple-500/40">
                             <div class="flex items-center gap-3">
                                 <div id="icon-cinema" class="w-10 h-10 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center text-lg transition">
@@ -303,8 +310,8 @@
                             <span id="pill-cinema" class="w-3 h-3 rounded-full bg-slate-600"></span>
                         </button>
 
-                        <!-- Call Bakeeza (Fun Easter Egg / Pet Call) -->
-                        <button onclick="callBakeeza()" 
+                        <!-- Call Bakeeza -->
+                        <button onclick="callBakeeza()"
                             class="glass-panel rounded-xl p-3 flex items-center justify-between text-right transition hover:border-amber-500/50 active:scale-95">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-lg">
@@ -481,7 +488,7 @@
 
         <!-- Text Fallback Input -->
         <form onsubmit="handleTextSubmit(event)" class="flex items-center gap-2 w-full">
-            <input id="manualTextInput" type="text" placeholder="اكتب أمرك لسلوم هنا أو دوس على المايك واتكلم..." 
+            <input id="manualTextInput" type="text" placeholder="اكتب أمرك لسلوم هنا أو دوس على المايك واتكلم..."
                 class="flex-1 bg-slate-900/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-4 py-2 text-sm text-white placeholder-slate-500 outline-none transition">
             <button type="button" onclick="activateManualListening()" class="p-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition" title="تكلم الآن">
                 <i class="fa-solid fa-microphone"></i>
@@ -509,7 +516,7 @@
                 <!-- Gemini API Key -->
                 <div>
                     <label class="block font-bold text-cyan-300 mb-1">مفتاح Gemini API (اختياري للاستضافة الخارجية)</label>
-                    <input id="settingApiKey" type="password" placeholder="AIzaSy... (اتركه فارغاً لو شغال جوه المنصة)" 
+                    <input id="settingApiKey" type="password" placeholder="AIzaSy... (اتركه فارغاً لو شغال جوه المنصة)"
                         class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white mono-font text-xs">
                     <p class="text-[11px] text-slate-400 mt-1">لو رفعت الملف على GitHub Pages، حط مفتاح Gemini المجاني من Google AI Studio علشان سلوم يرد بذكاء اصطناعي كامل.</p>
                 </div>
@@ -517,7 +524,7 @@
                 <!-- MacroDroid / Tasker Webhook -->
                 <div>
                     <label class="block font-bold text-purple-300 mb-1">رابط ربط أندرويد (MacroDroid / Tasker Webhook)</label>
-                    <input id="settingWebhookUrl" type="url" placeholder="https://trigger.macrodroid.com/YOUR_ID/saloum" 
+                    <input id="settingWebhookUrl" type="url" placeholder="https://trigger.macrodroid.com/YOUR_ID/saloum"
                         class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white mono-font text-xs">
                     <p class="text-[11px] text-slate-400 mt-1">أي أمر زي "افتح النور" أو "شغل أنغامي" هيبعت Request فوراً للرابط ده مع باراميتر <code class="text-cyan-300">?action=PLAY_ANGHAMI</code> علشان التابلت ينفذه في الخلفية!</p>
                 </div>
@@ -526,12 +533,12 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block font-bold text-slate-300 mb-1">سرعة صوت سلوم: <span id="rateVal">1.05</span></label>
-                        <input id="settingRate" type="range" min="0.7" max="1.4" step="0.05" value="1.05" 
+                        <input id="settingRate" type="range" min="0.7" max="1.4" step="0.05" value="1.05"
                             oninput="document.getElementById('rateVal').innerText = this.value" class="w-full accent-cyan-400">
                     </div>
                     <div>
                         <label class="block font-bold text-slate-300 mb-1">نبرة الصوت: <span id="pitchVal">1.0</span></label>
-                        <input id="settingPitch" type="range" min="0.7" max="1.3" step="0.05" value="1.0" 
+                        <input id="settingPitch" type="range" min="0.7" max="1.3" step="0.05" value="1.0"
                             oninput="document.getElementById('pitchVal').innerText = this.value" class="w-full accent-purple-400">
                     </div>
                 </div>
@@ -539,7 +546,7 @@
                 <!-- Quick Tablet Setup Guide -->
                 <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 text-xs space-y-1.5 text-slate-300">
                     <div class="font-bold text-amber-400"><i class="fa-solid fa-tablet-screen-button"></i> خطوات تثبيت سلوم كجهاز منزلي على التابلت:</div>
-                    <p>1. افتح الصفحة من متصفح <b>Chrome</b> على التابلت ودوس <b>Add to Home screen</b>.</p>
+                    <p>1. افتح الصفحة من متصفح <b>Chrome</b> على التابلت ودوس <b>التثبيت وإنشاء اختصار</b> / <b>Install app</b>.</p>
                     <p>2. فعل زر <b>"النداء التلقائي"</b> فوق علشان سلوم يسمعك أول ما تقول <b>"يا سلوم"</b>.</p>
                     <p>3. من إعدادات التابلت فعل <b>Stay Awake</b> أثناء الشحن علشان الشاشة متطفيش.</p>
                 </div>
@@ -557,8 +564,21 @@
 
     <!-- ==================== JAVASCRIPT ENGINE ==================== -->
     <script>
+        // --- 0. REGISTER PWA SERVICE WORKER ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js', { scope: './' })
+                    .then((reg) => {
+                        if (reg.waiting) {
+                            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                        }
+                    })
+                    .catch((err) => console.warn('SW registration notice:', err));
+            });
+        }
+
         // --- 1. STATE & CONFIGURATION ---
-        const DEFAULT_ENV_API_KEY = ""; // Runtime key provided automatically in environment if empty
+        const DEFAULT_ENV_API_KEY = "";
         let config = {
             apiKey: localStorage.getItem('saloum_api_key') || '',
             webhookUrl: localStorage.getItem('saloum_webhook_url') || '',
@@ -567,7 +587,7 @@
         };
 
         let appState = {
-            mode: 'idle', // idle | listening | thinking | speaking
+            mode: 'idle',
             continuousWakeWord: false,
             awaitingCommandAfterWake: false,
             devices: {
@@ -625,8 +645,8 @@
                 label.textContent = statusText || 'سلوم بيرد عليك...';
             } else {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400';
-                label.textContent = appState.continuousWakeWord 
-                    ? 'في وضع الاستماع.. قول "يا سلوم"' 
+                label.textContent = appState.continuousWakeWord
+                    ? 'في وضع الاستماع.. قول "يا سلوم"'
                     : 'جاهز.. قول "يا سلوم" أو اضغط عليّ';
             }
         }
@@ -655,7 +675,6 @@
             }
         }
 
-        // Pleasant Wake/Confirm Chime
         function playChime(type = 'wake') {
             try {
                 initAudioContext();
@@ -667,8 +686,8 @@
                 const now = audioCtx.currentTime;
                 if (type === 'wake') {
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(523.25, now); // C5
-                    osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.16); // G5
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.16);
                     gain.gain.setValueAtTime(0.18, now);
                     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
                     osc.start(now);
@@ -685,7 +704,6 @@
             } catch (e) {}
         }
 
-        // Built-in Ambient Synthesizer (Works offline without external MP3 links)
         const TRACK_SCALES = {
             chill: { name: 'مزيكا رايقة للشقة', artist: 'سلوم Lo-Fi Chill', notes: [261.63, 311.13, 392.00, 466.16, 523.25], tempo: 650 },
             oriental: { name: 'تقاسيم شرقي هادية', artist: 'سلوم مقام حجاز', notes: [293.66, 311.13, 369.99, 392.00, 440.00, 466.16, 587.33], tempo: 520 },
@@ -710,7 +728,6 @@
                 const osc = audioCtx.createOscillator();
                 const noteGain = audioCtx.createGain();
 
-                // Pick melodic pattern
                 const noteFreq = track.notes[(step + Math.floor(Math.random() * 2)) % track.notes.length];
                 osc.type = trackKey === 'oriental' ? 'triangle' : 'sine';
                 osc.frequency.setValueAtTime(noteFreq, now);
@@ -775,11 +792,10 @@
         // --- 5. EXTERNAL APP LAUNCHERS (ANGHAMI & YOUTUBE) ---
         function launchAnghami(searchQuery = '') {
             triggerWebhook('PLAY_ANGHAMI', { query: searchQuery });
-            // Try Anghami deep link first, fallback to web player
-            const webUrl = searchQuery 
+            const webUrl = searchQuery
                 ? `https://play.anghami.com/search/${encodeURIComponent(searchQuery)}`
                 : 'https://play.anghami.com';
-            
+
             const iframe = document.createElement('iframe');
             iframe.style.display = 'none';
             iframe.src = searchQuery ? `anghami://search/${encodeURIComponent(searchQuery)}` : 'anghami://';
@@ -840,9 +856,7 @@
                 url.searchParams.set('action', actionName);
                 url.searchParams.set('source', 'saloum_assistant');
                 await fetch(url.toString(), { mode: 'no-cors' });
-            } catch (err) {
-                // Silent fail for offline/local testing
-            }
+            } catch (err) {}
         }
 
         // --- 7. COUNTDOWN TIMER ---
@@ -869,7 +883,7 @@
         function renderTimer() {
             const mins = Math.floor(appState.timerSecondsLeft / 60);
             const secs = appState.timerSecondsLeft % 60;
-            document.getElementById('timerDisplay').textContent = 
+            document.getElementById('timerDisplay').textContent =
                 `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
         }
 
@@ -881,7 +895,7 @@
             document.getElementById('timerWidget').classList.add('hidden');
         }
 
-        // --- 8. SPEECH RECOGNITION (WAKE WORD "يا سلوم" + COMMANDS) ---
+        // --- 8. SPEECH RECOGNITION ---
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         let recognition = null;
         let isRecognizing = false;
@@ -910,29 +924,24 @@
                 const cleanText = transcript.trim();
                 if (!cleanText) return;
 
-                // Show live transcript
                 document.getElementById('userSpeechBox').classList.remove('hidden');
                 document.getElementById('userTranscriptText').textContent = cleanText;
 
-                // Wake word detection regex
                 const wakeRegex = /(يا\s*سلوم|سلوم|يا\s*سالم|saloum)/i;
 
                 if (appState.continuousWakeWord && !appState.awaitingCommandAfterWake) {
                     if (wakeRegex.test(cleanText)) {
                         const commandAfterWake = cleanText.replace(wakeRegex, '').trim();
                         if (isFinal && commandAfterWake.length > 2) {
-                            // User said "يا سلوم شغل ميوزك" in one breath
                             playChime('wake');
                             processCommand(commandAfterWake);
                         } else if (isFinal) {
-                            // User just said "يا سلوم" -> enter active command capture
                             appState.awaitingCommandAfterWake = true;
                             playChime('wake');
                             setSaloumState('listening', 'أيوة يا إسلام.. قول أمرك!');
                         }
                     }
                 } else {
-                    // Direct command mode
                     if (isFinal) {
                         appState.awaitingCommandAfterWake = false;
                         const stripped = cleanText.replace(wakeRegex, '').trim() || cleanText;
@@ -1014,7 +1023,7 @@
             }
         }
 
-        // --- 9. TEXT-TO-SPEECH (EGYPTIAN / ARABIC VOICE OUTPUT) ---
+        // --- 9. TEXT-TO-SPEECH ---
         function speakArabic(text) {
             if (!('speechSynthesis' in window)) {
                 setSaloumState('idle');
@@ -1027,7 +1036,7 @@
             utterance.pitch = config.voicePitch;
 
             const voices = window.speechSynthesis.getVoices();
-            const arabicVoice = voices.find(v => v.lang.includes('ar-EG')) 
+            const arabicVoice = voices.find(v => v.lang.includes('ar-EG'))
                              || voices.find(v => v.lang.includes('ar'));
             if (arabicVoice) utterance.voice = arabicVoice;
 
@@ -1064,14 +1073,11 @@
 
         async function processCommand(commandText) {
             setSaloumState('thinking', 'سلوم بيفكر في طلبك...');
-
-            // 1. Fast Local Intent Matching for Instant Smart-Home & Media Response
             const lower = commandText.toLowerCase();
 
-            // A) Anghami / Specific Song
             if (lower.includes('انغامي') || lower.includes('أنغامي')) {
                 const query = commandText.replace(/(شغل|افتح|على|علي|انغامي|أنغامي)/g, '').trim();
-                const reply = query 
+                const reply = query
                     ? `من عنيا يا إسلام، هفتحلك أنغامي وأشغلك ${query} حالاً.`
                     : `حاضر، بفتحلك أنغامي دلوقتي علشان تسمع اللي على مزاجك.`;
                 finishResponse(reply);
@@ -1079,7 +1085,6 @@
                 return;
             }
 
-            // B) Built-in Music Control
             if (lower.includes('وقف') && (lower.includes('ميوزك') || lower.includes('مزيكا') || lower.includes('اغاني') || lower.includes('أغاني') || lower.includes('الصوت'))) {
                 stopBuiltInMusic();
                 finishResponse('تم، وقفت المزيكا.');
@@ -1102,10 +1107,9 @@
                 return;
             }
 
-            // C) Timer Commands
             if (lower.includes('تايمر') || lower.includes('مؤقت') || lower.includes('منبه')) {
                 const numMatch = lower.match(/(\d+)/);
-                let seconds = 120; // default 2 mins
+                let seconds = 120;
                 if (lower.includes('دقيقتين')) seconds = 120;
                 else if (lower.includes('نص ساعة')) seconds = 1800;
                 else if (numMatch) {
@@ -1117,11 +1121,9 @@
                 return;
             }
 
-            // D) Smart Home Devices
             if (lower.includes('النور') || lower.includes('الاضاءة') || lower.includes('الإضاءة')) {
-                const turnOn = lower.includes('افتح') || lower.includes('شغل') || lower.includes('نور');
                 const turnOff = lower.includes('اقفل') || lower.includes('اطفي');
-                const state = turnOff ? false : true;
+                const state = !turnOff;
                 toggleSmartDevice('light', state);
                 finishResponse(state ? 'نورتلك إضاءة الصالة.' : 'قفلت إضاءة الصالة.');
                 return;
@@ -1144,7 +1146,6 @@
                 return;
             }
 
-            // 2. General Conversational & Intelligent Queries via Gemini AI API
             try {
                 const aiReply = await askGeminiSaloum(commandText);
                 finishResponse(aiReply);
@@ -1158,10 +1159,10 @@
             speakArabic(text);
         }
 
-        // Exponential Backoff Fetch to Gemini API
         async function askGeminiSaloum(userPrompt) {
             const activeKey = config.apiKey || DEFAULT_ENV_API_KEY;
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${activeKey}`;
+            if (!activeKey) throw new Error('No API Key');
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(activeKey)}`;
 
             const systemPrompt = `أنت "سلوم" (Saloum)، مساعد منزلي ذكي شغال على تابلت في شقة إسلام طارق في القاهرة.
 اتكلم بالعامية المصرية الطبيعية، خفيفة الدم، الودودة، والمختصرة جداً (جملتين أو تلاتة بالكتير علشان ردك هيتنطق بالصوت).
@@ -1169,8 +1170,7 @@
 
             const payload = {
                 contents: [{ parts: [{ text: userPrompt }] }],
-                systemInstruction: { parts: [{ text: systemPrompt }] },
-                tools: [{ google_search: {} }]
+                systemInstruction: { parts: [{ text: systemPrompt }] }
             };
 
             let delay = 1000;
@@ -1234,7 +1234,6 @@
             }
         }
 
-        // Preload Arabic voices on load
         window.speechSynthesis?.getVoices();
     </script>
 </body>
