@@ -386,7 +386,7 @@
                         </button>
                     </div>
                     <p id="saloumResponseText" class="text-sm sm:text-base font-semibold text-white leading-relaxed">
-                        أهلاً بيك يا إسلام! قول "يا سولوم" واطلب أي حاجة: نادي بكييزة، شغل أغنية، شغل أنغامي، أو اسألني أي سؤال.
+                        أهلاً بيك يا إسلام! قول "يا سولوم" واطلب أي حاجة: طمني عليك، نادي بكييزة، شغل أغنية، شغل أنغامي، أو اسألني أي سؤال.
                     </p>
                 </div>
             </div>
@@ -463,8 +463,8 @@
     <footer class="glass-panel rounded-2xl p-3 flex flex-col md:flex-row items-center gap-3 z-20">
         <div class="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 shrink-0">
             <span class="text-xs text-slate-400 font-bold shrink-0 ml-1">جرب أمر سريع:</span>
-            <button type="button" onclick="runQuickPrompt('إيه الأخبار؟')" class="shrink-0 px-3 py-1.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-200 text-xs font-bold transition">
-                💬 إيه الأخبار؟
+            <button type="button" onclick="runQuickPrompt('طمني عليك')" class="shrink-0 px-3 py-1.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-200 text-xs font-bold transition">
+                💬 طمني عليك
             </button>
             <button type="button" onclick="runQuickPrompt('شغل أغنية')" class="shrink-0 px-3 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-200 text-xs font-bold transition">
                 🎵 شغل أغنية
@@ -484,7 +484,7 @@
         </div>
 
         <form onsubmit="handleTextSubmit(event)" class="flex items-center gap-2 w-full">
-            <input id="manualTextInput" type="text" placeholder="اكتب أمرك أو سؤالك هنا (مثال: نادي بكييزة، شغل أغنية، احكيلي نكتة)..."
+            <input id="manualTextInput" type="text" placeholder="اكتب أمرك أو سؤالك هنا (مثال: طمني عليك، نادي بكييزة، شغل أغنية)..."
                 class="flex-1 bg-slate-900/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-4 py-2 text-sm text-white placeholder-slate-500 outline-none transition">
             <button type="button" onclick="activateManualListening()" class="p-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition shrink-0" title="تكلم الآن">
                 <i class="fa-solid fa-microphone"></i>
@@ -511,7 +511,7 @@
             <div class="space-y-4 text-sm">
                 <div>
                     <label class="block font-bold text-cyan-300 mb-1">مفتاح Gemini API (للردود الذكية والأسئلة)</label>
-                    <input id="settingApiKey" type="password" placeholder="AIzaSy... (اتركه فارغاً للردود المحلية السريعة)"
+                    <input id="settingApiKey" type="password" placeholder="AQ.Ab8RN6... أو AIzaSy..."
                         class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white mono-font text-xs">
                 </div>
 
@@ -557,9 +557,9 @@
             });
         }
 
-        const DEFAULT_ENV_API_KEY = "";
+        const DEFAULT_ENV_API_KEY = "AQ.Ab8RN6IsLzRtEqB0VXI34OxR42ouH5--HCG5yGJ3JmlbWvvfpw";
         let config = {
-            apiKey: localStorage.getItem('saloum_api_key') || '',
+            apiKey: localStorage.getItem('saloum_api_key') || DEFAULT_ENV_API_KEY,
             webhookUrl: localStorage.getItem('saloum_webhook_url') || '',
             voiceRate: parseFloat(localStorage.getItem('saloum_voice_rate')) || 1.08,
             voicePitch: parseFloat(localStorage.getItem('saloum_voice_pitch')) || 1.0
@@ -763,7 +763,7 @@
                 showToast('وقفت المزيكا');
             } else {
                 playAmbientTrack(appState.currentTrack);
-                showToast('شغلتلك مزيكا رايقة 🎵');
+                showToast('شغلتلك مزيكا رايقة');
             }
         }
 
@@ -844,7 +844,7 @@
 
         function callBakeeza() {
             playChime('call');
-            showToast('🐱 بنادي بكييزة...');
+            showToast('بنادي بكييزة...');
             finishResponse('بكييزة! يا بكييزة تعالي هنا يا بسبس!', false);
             triggerWebhook('CALL_BAKEEZA', {});
         }
@@ -892,7 +892,7 @@
             document.getElementById('timerWidget').classList.add('hidden');
         }
 
-        // --- FAST SPEECH RECOGNITION & WAKE WORD ---
+        // --- SPEECH RECOGNITION & WAKE WORD ---
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         let recognition = null;
         let isRecognizing = false;
@@ -1064,7 +1064,6 @@
                 }
             };
 
-            // Auto-start wake word listener on load when allowed
             window.addEventListener('DOMContentLoaded', () => {
                 updateWakeWordUI();
                 setTimeout(() => safeStartRecognition(), 300);
@@ -1208,7 +1207,7 @@
             }
         }
 
-        // --- WIDE EGYPTIAN COMMAND ROUTER & GEMINI AI ---
+        // --- EGYPTIAN COMMAND ROUTER & GEMINI ---
         function runQuickPrompt(prompt) {
             document.getElementById('userSpeechBox').classList.remove('hidden');
             document.getElementById('userTranscriptText').textContent = prompt;
@@ -1244,14 +1243,14 @@
                 return;
             }
 
-            // 3. YouTube
+            // 3. YouTube Music
             if (norm.includes('يوتيوب') || norm.includes('youtube')) {
                 finishResponse('حاضر، بفتحلك يوتيوب ميوزك.', false);
                 launchYouTubeMusic();
                 return;
             }
 
-            // 4. Stop Music / Song
+            // 4. Stop Music
             if ((norm.includes('وقف') || norm.includes('اقفل') || norm.includes('اطفي') || norm.includes('اسكت') || norm.includes('كفايه')) &&
                 (norm.includes('اغنيه') || norm.includes('اغاني') || norm.includes('ميوزك') || norm.includes('مزيكا') || norm.includes('موسيقي') || norm.includes('تقاسيم') || norm.includes('لو فاي'))) {
                 stopBuiltInMusic();
@@ -1263,7 +1262,7 @@
             if (norm.includes('اغنيه') || norm.includes('اغاني') || norm.includes('ميوزك') || norm.includes('مزيكا') || norm.includes('موسيقي') || norm.includes('تقاسيم') || norm.includes('لو فاي') || norm.includes('تركيز') || (norm.includes('شغل') && !norm.includes('النور') && !norm.includes('التكييف') && !norm.includes('السينما') && !norm.includes('سينما'))) {
                 const track = norm.includes('شرقي') || norm.includes('تقاسيم') ? 'oriental' : (norm.includes('تركيز') ? 'focus' : 'chill');
                 playAmbientTrack(track);
-                showToast('🎵 شغلتلك مزيكا رايقة');
+                showToast('شغلتلك مزيكا رايقة');
                 finishResponse(track === 'oriental' ? 'شغلتلك تقاسيم شرقي هادية.' : (track === 'focus' ? 'شغلتلك موجات تركيز.' : 'شغلتلك مزيكا لو-فاي رايقة.'), false);
                 return;
             }
@@ -1329,7 +1328,7 @@
                 return;
             }
 
-            // 9. Time & Quick Egyptian Chat
+            // 9. Time
             if (norm.includes('الساعه') || norm.includes('الوقت') || norm.includes('الساعة')) {
                 const clock = document.getElementById('liveClock')?.textContent || '';
                 const ampm = document.getElementById('liveAmPm')?.textContent || '';
@@ -1337,29 +1336,35 @@
                 return;
             }
 
-            // 10. Ask Gemini API directly when configured
+            // 10. Ask Gemini if key is configured
             if (config.apiKey || DEFAULT_ENV_API_KEY) {
                 try {
                     const aiReply = await askGeminiSaloum(commandText);
                     finishResponse(aiReply, true);
                     return;
                 } catch (err) {
-                    finishResponse(`حصلت مشكلة في اتصال Gemini (${err.message || 'تحقق من المفتاح أو النت'}).`, true);
+                    if (norm.includes('طمني عليك') || norm.includes('طمني') || norm.includes('اخبارك') || norm.includes('ايه الاخبار') || norm.includes('عامل ايه') || norm.includes('ازيك')) {
+                        finishResponse('أنا زي الفل يا إسلام وشغال تمام في الشقة، طمني عليك أنت عامل إيه النهاردة؟', true);
+                        return;
+                    }
+                    const reason = err?.message || 'خطأ في الاتصال';
+                    finishResponse(`حصلت مشكلة في الربط مع Gemini: ${reason}`, true);
                     return;
                 }
             }
 
+            // 11. Egyptian local replies including "طمني عليك"
             finishResponse(buildEgyptianLocalReply(norm), true);
         }
 
         function buildEgyptianLocalReply(normText) {
-            if (normText.includes('ازيك') || normText.includes('عامل ايه') || normText.includes('اخبارك') || normText.includes('ايه الاخبار')) {
-                return 'تمام يا إسلام زي الفل، قولي أعملك إيه دلوقتي؟';
+            if (normText.includes('طمني عليك') || normText.includes('طمني') || normText.includes('اخبارك') || normText.includes('ايه الاخبار') || normText.includes('عامل ايه') || normText.includes('ازيك')) {
+                return 'أنا زي الفل يا إسلام وشغال تمام في الشقة، طمني عليك أنت عامل إيه النهاردة؟';
             }
             if (normText.includes('شكرا') || normText.includes('متشكر') || normText.includes('تسلم')) {
-                return 'على إيه يا إسلام، في خدمتك دايماً.';
+                return 'على إيه يا إسلام، تحت أمرك في أي وقت.';
             }
-            return 'حط مفتاح Gemini في الإعدادات عشان أجاوبك على أي سؤال مفتوح، أو قولي أمر زي: نادي بكييزة، شغل مزيكا، أو ظبط تايمر.';
+            return 'أنا معاك يا إسلام، قولي: طمني عليك، نادي بكييزة، شغل أغنية، شغل أنغامي، أو ظبط تايمر.';
         }
 
         function finishResponse(text, keepDirectWindow = false) {
@@ -1374,30 +1379,63 @@
 
         async function askGeminiSaloum(userPrompt) {
             const activeKey = (config.apiKey || DEFAULT_ENV_API_KEY).trim();
-            if (!activeKey) throw new Error('مفيش مفتاح API');
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(activeKey)}`;
-
-            const systemPrompt = `أنت "سلوم"، مساعد صوتي ذكي شغال في شقة إسلام طارق في القاهرة.
-رد دايماً باللهجة المصرية اليومية الطبيعية الخفيفة والواضحة، وبشكل مختصر جداً (جملة أو جملتين بالكتير لأن الرد هيتنطق بالصوت).
-بلاش أي فصحى ثقيلة أو رموز إيموجي أو علامات تنسيق زي النجوم والشرط عشان النطق الصوتي يطلع طبيعي وسريع.`;
-
-            const payload = {
-                contents: [{ parts: [{ text: userPrompt }] }],
-                systemInstruction: { parts: [{ text: systemPrompt }] }
-            };
-
-            const response = await fetch(apiUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            const data = await response.json();
-            if (!response.ok) {
-                throw new Error(data?.error?.message || `HTTP ${response.status}`);
+            if (!activeKey) {
+                throw new Error('المفتاح فاضي');
             }
-            const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (!replyText) throw new Error('رد فاضي من Gemini');
-            return replyText.replace(/[*#_`~]/g, '').trim();
+
+            const modelsToTry = [
+                'gemini-2.5-flash',
+                'gemini-2.0-flash',
+                'gemini-2.5-flash-lite'
+            ];
+
+            const promptText =
+                'أنت "سلوم"، مساعد صوتي ذكي في شقة إسلام طارق في القاهرة. ' +
+                'رد باللهجة المصرية الطبيعية الخفيفة والواضحة، وبشكل مختصر جداً (جملة أو جملتين بالكتير لأن الرد هيتنطق بالصوت). ' +
+                'بلاش أي فصحى ثقيلة أو رموز إيموجي أو علامات تنسيق.\n\n' +
+                'كلام إسلام: ' + userPrompt;
+
+            let lastError = 'تعذر الاتصال بـ Gemini';
+
+            for (const modelName of modelsToTry) {
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+                const modes = [
+                    { url: endpoint, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': activeKey } },
+                    { url: `${endpoint}?key=${encodeURIComponent(activeKey)}`, headers: { 'Content-Type': 'application/json' } }
+                ];
+
+                for (const reqCfg of modes) {
+                    try {
+                        const response = await fetch(reqCfg.url, {
+                            method: 'POST',
+                            headers: reqCfg.headers,
+                            body: JSON.stringify({
+                                contents: [{ parts: [{ text: promptText }] }]
+                            })
+                        });
+
+                        const data = await response.json();
+
+                        if (!response.ok) {
+                            const apiMsg = data?.error?.message || data?.error?.status || `HTTP ${response.status}`;
+                            lastError = `${modelName}: ${apiMsg}`;
+                            continue;
+                        }
+
+                        const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (!replyText) {
+                            lastError = `${modelName}: الرد رجع فاضي`;
+                            continue;
+                        }
+
+                        return replyText.replace(/[*#_`~]/g, '').trim();
+                    } catch (networkErr) {
+                        lastError = `مشكلة نت أو متصفح (${networkErr.message || 'Failed to fetch'})`;
+                    }
+                }
+            }
+
+            throw new Error(lastError);
         }
 
         function openSettings() {
@@ -1426,7 +1464,7 @@
             localStorage.setItem('saloum_voice_pitch', config.voicePitch);
 
             closeSettings();
-            showToast('تم حفظ إعدادات سلوم ✅');
+            showToast('تم حفظ إعدادات سلوم');
         }
 
         function toggleFullscreen() {
