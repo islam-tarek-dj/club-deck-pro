@@ -804,17 +804,29 @@
                 a: String(assistantMsg || '').slice(0, 220),
                 t: new Date().toISOString()
             });
-            if (memoryHistory.length > 10) {
-                memoryHistory = memoryHistory.slice(-10);
+            if (memoryHistory.length > 40) {
+                memoryHistory = memoryHistory.slice(-40);
             }
             try {
                 localStorage.setItem('saloum_memory_history', JSON.stringify(memoryHistory));
             } catch (e) {}
         }
 
+        function getFacts() {
+            try { const v = JSON.parse(localStorage.getItem('saloum_facts')); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+        }
+
+        function rememberFact(fact) {
+            fact = String(fact || '').trim().slice(0, 300);
+            if (!fact) return;
+            const facts = getFacts().filter(f => f !== fact);
+            localStorage.setItem('saloum_facts', JSON.stringify([...facts, fact].slice(-200)));
+        }
+
         function clearSaloumMemory() {
             memoryHistory = [];
             localStorage.removeItem('saloum_memory_history');
+            localStorage.removeItem('saloum_facts');
             showToast('تم مسح سجل الذاكرة');
         }
 
@@ -1964,32 +1976,29 @@
             });
         }
 
-        async function trySpeakWithGeminiAudio(spokenText) {
+        const voiceCache = new Map();
+
+        async function fetchGeminiVoice(spokenText) {
             const activeKey = (config.apiKey || '').trim();
-            if (!activeKey || !navigator.onLine) return false;
-
+            if (!activeKey || !navigator.onLine) return null;
             const voiceName = config.geminiVoice || 'Kore';
-            const ttsModels = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'];
+            const cacheKey = `${voiceName}|${spokenText}`;
+            if (voiceCache.has(cacheKey)) return voiceCache.get(cacheKey);
 
-            for (const modelName of ttsModels) {
-                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+            // موديل واحد وصوت واحد دايماً. لو الطلب فشل بنعيده بنفس الصوت
+            for (let attempt = 0; attempt < 2 && !speechAborted; attempt++) {
                 try {
-                    const body = {
-                        contents: [{ parts: [{ text: spokenText }] }],
-                        generationConfig: {
-                            responseModalities: ['AUDIO'],
-                            speechConfig: {
-                                voiceConfig: {
-                                    voice: voiceName
-                                }
-                            }
-                        }
-                    };
-                    const resp = await fetch(endpoint, {
+                    const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': activeKey },
                         signal: AbortSignal.timeout(10000),
-                        body: JSON.stringify(body)
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: spokenText }] }],
+                            generationConfig: {
+                                responseModalities: ['AUDIO'],
+                                speechConfig: { voiceConfig: { voice: voiceName } }
+                            }
+                        })
                     });
                     if (!resp.ok) continue;
                     const data = await resp.json();
@@ -1997,7 +2006,7 @@
                     if (!inlineData?.data) continue;
 
                     const mime = inlineData.mimeType || 'audio/pcm;rate=24000';
-                    let blob = null;
+                    let blob;
                     if (/wav/i.test(mime) || inlineData.data.startsWith('UklGR')) {
                         const bin = atob(inlineData.data);
                         const arr = new Uint8Array(bin.length);
@@ -2005,16 +2014,32 @@
                         blob = new Blob([arr], { type: 'audio/wav' });
                     } else {
                         const rateMatch = mime.match(/rate=(\d+)/i);
-                        const sr = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-                        blob = pcm16ToWavBlob(inlineData.data, sr);
+                        blob = pcm16ToWavBlob(inlineData.data, rateMatch ? parseInt(rateMatch[1], 10) : 24000);
                     }
-
-                    await playAudioBlobAndWait(blob);
-                    return true;
+                    if (spokenText.length <= 80) {
+                        if (voiceCache.size >= 60) voiceCache.delete(voiceCache.keys().next().value);
+                        voiceCache.set(cacheKey, blob);
+                    }
+                    return blob;
                 } catch (e) {}
             }
-            return false;
+            return null;
         }
+
+        async function trySpeakWithGeminiAudio(spokenText) {
+            const blob = await fetchGeminiVoice(spokenText);
+            if (!blob) return false;
+            await playAudioBlobAndWait(blob);
+            return true;
+        }
+
+        // نجهز "نعم؟" من بدري عشان يرد على النداء فوراً
+        function prefetchWakeReply() {
+            if (config.apiKey && ['auto', 'gemini'].includes(config.ttsEngine)) {
+                fetchGeminiVoice(cleanSpeechText(`نعم يا ${config.userName}؟ عايز إيه؟`));
+            }
+        }
+        window.addEventListener('DOMContentLoaded', () => setTimeout(prefetchWakeReply, 500));
 
         async function trySpeakWithOpenAiAudio(spokenText) {
             const oKey = (config.openaiApiKey || '').trim();
@@ -2366,7 +2391,7 @@
                     clearTimeout(wakePending.timer);
                     const heard = `${wakePending.finals} ${wakePending.interim}`;
                     const done = !interimText.trim() && stripWakeWord(heard).length > 2;
-                    wakePending.timer = setTimeout(flushWakePending, done ? 500 : 1200);
+                    wakePending.timer = setTimeout(flushWakePending, done ? 250 : 900);
                     return;
                 }
 
@@ -2638,7 +2663,7 @@
             if (config.ttsEngine === 'gemini' || config.ttsEngine === 'auto') {
                 spokeCloud = await trySpeakWithGeminiAudio(text);
             }
-            if (!spokeCloud && gen === speechGen && (config.ttsEngine === 'openai' || config.ttsEngine === 'auto')) {
+            if (!spokeCloud && gen === speechGen && (config.ttsEngine === 'openai' || (config.ttsEngine === 'auto' && !config.apiKey))) {
                 spokeCloud = await trySpeakWithOpenAiAudio(text);
             }
             } finally {
@@ -2650,7 +2675,11 @@
                 return;
             }
 
-            if (config.ttsEngine !== 'device') {
+            // طول ما فيه مفتاح Gemini، مابنبدلش لصوت تاني أبداً
+            const voiceLocked = config.apiKey && ['auto', 'gemini'].includes(config.ttsEngine);
+            if (voiceLocked) {
+                showToast('الصوت مش متاح دلوقتي، الرد مكتوب قدامك');
+            } else if (config.ttsEngine !== 'device') {
                 await speakWithDeviceSynth(text);
             }
             if (gen !== speechGen) return;
@@ -2792,6 +2821,18 @@
             const norm = normalizeText(commandText);
             const isEnglishQuery = detectPreferredLanguage(commandText) === 'en-US';
             const dt = getFormattedDateTimeContext();
+
+            const factMatch = commandText.trim().match(/^(?:افتكر|إفتكر|خليك فاكر|احفظ)\s+(?:ان|إن|أن)?\s*(.+)$/);
+            if (factMatch) {
+                rememberFact(factMatch[1]);
+                finishResponse('ماشي، حفظتها.', true, commandText);
+                return;
+            }
+            if (/^انسي كل حاجه$/.test(norm)) {
+                clearSaloumMemory();
+                finishResponse('تمام، نسيت كل حاجة.', true, '');
+                return;
+            }
 
             const extraReply = await handleExtras(norm);
             if (extraReply) {
@@ -3013,7 +3054,7 @@
                     finishResponse(aiReply, true, commandText);
                     return;
                 } catch (err) {
-                    finishResponse(buildBilingualLocalReply(norm, isEnglishQuery, dt), true, commandText);
+                    finishResponse(navigator.onLine ? 'مش عارف أوصل لـ Gemini دلوقتي. اتأكد من المفتاح أو جرب كمان شوية.' : 'النت فاصل عندك يا حبيبي.', true, '');
                     return;
                 }
             }
@@ -3054,6 +3095,7 @@
             { name: 'stop_music', description: 'Stop the music' },
             { name: 'add_reminder', description: 'Remind the user of something after a number of minutes', parameters: obj({ text: { type: 'STRING' }, minutes_from_now: { type: 'NUMBER' } }, ['text', 'minutes_from_now']) },
             { name: 'add_to_shopping_list', description: 'Add one item to the shopping list', parameters: obj({ item: { type: 'STRING' } }, ['item']) },
+            { name: 'remember', description: 'Save a lasting fact about the user (name of a relative, preference, birthday, job, plan...). Call it whenever the user shares something worth knowing later. Never save passwords or keys.', parameters: obj({ fact: { type: 'STRING' }, reply: { type: 'STRING', description: 'What to say to the user now, in their language' } }, ['fact', 'reply']) },
             { name: 'get_weather', description: 'Current weather in Cairo' },
             { name: 'get_prayer_times', description: "Today's prayer times in Cairo" }
         ];
@@ -3097,6 +3139,7 @@
                     if (!item) break;
                     return addShopping(item);
                 }
+                case 'remember': rememberFact(args.fact); return String(args.reply || 'ماشي، هفتكر.');
                 case 'get_weather': return getWeatherReply();
                 case 'get_prayer_times': return getPrayerReply();
             }
@@ -3158,12 +3201,16 @@
         setInterval(checkAdhan, 15000);
 
         async function askAiSaloum(userPrompt, dt) {
-            const recentContext = memoryHistory.slice(-6).map(item => `User: ${item.u}\nSaloum: ${item.a}`).join('\n');
+            const recentContext = memoryHistory.slice(-16).map(item => `User: ${item.u}\nSaloum: ${item.a}`).join('\n');
             const systemPrompt =
-                `You are Saloum, a smart home assistant for ${config.userName} in Cairo, Egypt. ` +
+                `You are Saloum (سلوم), ${config.userName}'s personal assistant and close friend in Cairo, Egypt. ` +
+                `Talk in natural spoken Egyptian Arabic (English only if the user speaks English): warm, quick-witted, like a real person. ` +
+                `For example, to "ايه الاخبار" you might say "الحمد لله يا حبيبي، انت عامل ايه؟". Never sound like a robot or a customer service agent. ` +
+                `Think before answering and be genuinely helpful and accurate; if you don't know something, say so. ` +
+                `What you know about ${config.userName} from earlier conversations: ${getFacts().join(' | ') || 'nothing yet'}. Use it naturally. ` +
                 `Local date: ${dt.dateAr} (${dt.dateEn}), time: ${dt.timeAr}. ` +
                 (appState.musicPlaying && !appState.musicPausedByUser ? `Music playing now: ${document.getElementById('currentTrackTitle')?.textContent}. ` : 'No music playing. ') +
-                `Reply naturally and briefly (1 short sentence). Never use emojis or markdown symbols.`;
+                `Your reply is spoken aloud: one or two short sentences for chat, up to four if the user asks you to explain something. Never use emojis or markdown symbols.`;
 
             if (config.apiKey) {
                 for (const model of ['gemini-3.8-flash', 'gemini-3.5-flash-lite']) {
@@ -3173,6 +3220,7 @@
                             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': config.apiKey.trim() },
                             body: JSON.stringify({
                                 contents: [{ parts: [{ text: `${systemPrompt} Use the provided tools when the user wants something done or needs weather or prayer times; you may call several. Current device state: ${JSON.stringify(appState.devices)}.\n${recentContext}\nUser: ${userPrompt}` }] }],
+                                generationConfig: { thinkingConfig: { thinkingLevel: 'low' } },
                                 tools: [{ functionDeclarations: SALOUM_TOOLS }]
                             })
                         });
@@ -3271,6 +3319,7 @@
             localStorage.setItem('saloum_voice_pitch', config.voicePitch);
 
             closeSettings();
+            prefetchWakeReply();
             if (location.protocol === 'https:' && /^http:/i.test(config.lanUrl)) {
                 showToast('اتحفظ، بس المتصفح هيمنع عنوان http من صفحة https. استخدم رابط https أو الـ Webhook');
             } else {
