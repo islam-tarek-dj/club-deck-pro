@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -33,11 +33,15 @@
             --orb-glow: rgba(6, 182, 212, 0.45);
         }
 
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
         body {
             font-family: 'Cairo', sans-serif;
             background: radial-gradient(circle at 50% 35%, #0f172a 0%, #050811 70%, #02040a 100%);
             color: #f8fafc;
-            overflow-x: hidden;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
         }
@@ -46,6 +50,7 @@
             font-family: 'JetBrains Mono', monospace;
         }
 
+        /* Ambient Background Grid */
         .ambient-grid {
             background-size: 40px 40px;
             background-image:
@@ -53,8 +58,9 @@
                 linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
         }
 
+        /* Glassmorphism Panels */
         .glass-panel {
-            background: rgba(15, 23, 42, 0.6);
+            background: rgba(15, 23, 42, 0.65);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.08);
@@ -62,36 +68,44 @@
         }
 
         .glass-card-active {
-            background: rgba(6, 182, 212, 0.14);
-            border-color: rgba(6, 182, 212, 0.45);
-            box-shadow: 0 0 25px rgba(6, 182, 212, 0.2);
+            background: rgba(6, 182, 212, 0.16);
+            border-color: rgba(6, 182, 212, 0.5);
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.22);
         }
 
+        /* Saloum AI Core Orb Animations */
         .saloum-orb-container {
             position: relative;
-            width: 210px;
-            height: 210px;
+            width: 196px;
+            height: 196px;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @media (min-width: 640px) {
+            .saloum-orb-container {
+                width: 215px;
+                height: 215px;
+            }
         }
 
         .saloum-orb-container:active {
-            transform: scale(0.94);
+            transform: scale(0.95);
         }
 
         .orb-ring {
             position: absolute;
             border-radius: 50%;
-            transition: all 0.5s ease;
+            transition: all 0.4s ease;
         }
 
         .orb-ring-outer {
             width: 100%;
             height: 100%;
-            border: 2px solid rgba(6, 182, 212, 0.25);
+            border: 2px solid rgba(6, 182, 212, 0.28);
             box-shadow: 0 0 40px var(--orb-glow), inset 0 0 30px var(--orb-glow);
             animation: spinSlow 14s linear infinite;
         }
@@ -114,9 +128,10 @@
             align-items: center;
             justify-content: center;
             z-index: 10;
-            transition: all 0.4s ease;
+            transition: all 0.35s ease;
         }
 
+        /* State: Listening */
         .state-listening .orb-ring-outer {
             border-color: #10b981;
             box-shadow: 0 0 65px rgba(16, 185, 129, 0.75), inset 0 0 35px rgba(16, 185, 129, 0.5);
@@ -125,9 +140,10 @@
         .state-listening .orb-core {
             background: radial-gradient(circle at 30% 30%, #34d399, #059669 50%, #065f46 100%);
             box-shadow: 0 0 50px rgba(16, 185, 129, 0.9);
-            transform: scale(1.08);
+            transform: scale(1.06);
         }
 
+        /* State: Thinking */
         .state-thinking .orb-ring-outer {
             border-color: #a855f7;
             border-width: 3px;
@@ -139,6 +155,7 @@
             animation: pulseFast 0.8s ease-in-out infinite;
         }
 
+        /* State: Speaking */
         .state-speaking .orb-ring-outer {
             border-color: #38bdf8;
             box-shadow: 0 0 70px rgba(56, 189, 248, 0.85);
@@ -146,9 +163,10 @@
         }
         .state-speaking .orb-core {
             background: radial-gradient(circle at 30% 30%, #7dd3fc, #0284c7 50%, #1d4ed8 100%);
-            transform: scale(1.05);
+            transform: scale(1.04);
         }
 
+        /* Equalizer Bars */
         .eq-bar {
             width: 4px;
             height: 8px;
@@ -167,25 +185,27 @@
         @keyframes spinFast { 100% { transform: rotate(360deg); } }
         @keyframes pulseFast {
             0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.08); }
+            50% { transform: scale(1.07); }
         }
         @keyframes speakWave {
             0% { transform: scale(0.98); }
-            100% { transform: scale(1.12); }
+            100% { transform: scale(1.1); }
         }
         @keyframes eqBounce {
             0% { height: 6px; }
             100% { height: 24px; }
         }
 
+        /* Cinema Mode Dimming */
         body.cinema-mode {
             background: radial-gradient(circle at 50% 40%, #090612 0%, #010103 85%);
         }
         body.cinema-mode .glass-panel {
-            background: rgba(8, 10, 18, 0.78);
-            border-color: rgba(139, 92, 246, 0.15);
+            background: rgba(8, 10, 18, 0.82);
+            border-color: rgba(139, 92, 246, 0.18);
         }
 
+        /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 10px; }
@@ -195,14 +215,15 @@
 
     <!-- ==================== TOP STATUS BAR ==================== -->
     <header class="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 z-20">
+        <!-- Clock & Date -->
         <div class="flex items-center gap-4">
             <div class="bg-cyan-500/10 border border-cyan-500/30 px-3.5 py-1.5 rounded-xl flex items-center gap-2.5">
                 <i class="fa-regular fa-clock text-cyan-400 text-lg"></i>
-                <span id="liveClock" class="mono-font text-2xl sm:text-3xl font-bold tracking-wider text-white">04:08</span>
+                <span id="liveClock" class="mono-font text-2xl sm:text-3xl font-bold tracking-wider text-white">12:00</span>
                 <span id="liveAmPm" class="text-xs font-bold text-cyan-400 mt-1">م</span>
             </div>
             <div class="hidden sm:block">
-                <div id="liveDate" class="text-sm font-bold text-slate-200">الأربعاء، ١٦ ديسمبر ٢٠٢٦</div>
+                <div id="liveDate" class="text-sm font-bold text-slate-200">جاري التحميل...</div>
                 <div class="text-xs text-slate-400 flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span>شقة إسلام • وضع الاستعداد الذكي</span>
@@ -210,25 +231,30 @@
             </div>
         </div>
 
+        <!-- Weather & Controls -->
         <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Weather Pill -->
             <div class="glass-panel rounded-xl px-3 py-1.5 flex items-center gap-2 text-sm">
                 <i class="fa-solid fa-cloud-sun text-amber-400 text-base"></i>
                 <span class="font-bold text-slate-200">القاهرة</span>
                 <span class="mono-font font-bold text-cyan-300">21°C</span>
             </div>
 
-            <button id="wakeWordToggleBtn" onclick="toggleContinuousListening()"
+            <!-- Always Listening Wake-Word Switch -->
+            <button id="wakeWordToggleBtn" type="button" onclick="toggleContinuousListening()"
                 class="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-800/70 hover:bg-slate-800 transition text-xs sm:text-sm font-bold"
                 title="تفعيل الاستماع المستمر لكلمة يا سلوم">
                 <span id="wakeWordDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
                 <span id="wakeWordLabel">النداء التلقائي: متوقف</span>
             </button>
 
-            <button onclick="toggleFullscreen()" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition" title="ملء الشاشة">
+            <!-- Fullscreen Button -->
+            <button type="button" onclick="toggleFullscreen()" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition" title="ملء الشاشة">
                 <i class="fa-solid fa-expand"></i>
             </button>
 
-            <button onclick="openSettings()" class="p-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 transition" title="إعدادات سلوم والربط">
+            <!-- Settings Modal Trigger -->
+            <button type="button" onclick="openSettings()" class="p-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 transition" title="إعدادات سلوم والربط">
                 <i class="fa-solid fa-sliders"></i>
             </button>
         </div>
@@ -250,7 +276,8 @@
                     </div>
 
                     <div class="grid grid-cols-2 lg:grid-cols-1 gap-2.5">
-                        <button id="device-light" onclick="toggleSmartDevice('light')"
+                        <!-- Living Room Light -->
+                        <button id="device-light" type="button" onclick="toggleSmartDevice('light')"
                             class="glass-panel rounded-xl p-3 flex items-center justify-between text-right transition hover:border-cyan-500/40">
                             <div class="flex items-center gap-3">
                                 <div id="icon-light" class="w-10 h-10 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center text-lg transition">
@@ -264,7 +291,8 @@
                             <span id="pill-light" class="w-3 h-3 rounded-full bg-slate-600"></span>
                         </button>
 
-                        <button id="device-ac" onclick="toggleSmartDevice('ac')"
+                        <!-- AC Control -->
+                        <button id="device-ac" type="button" onclick="toggleSmartDevice('ac')"
                             class="glass-panel rounded-xl p-3 flex items-center justify-between text-right transition hover:border-cyan-500/40">
                             <div class="flex items-center gap-3">
                                 <div id="icon-ac" class="w-10 h-10 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center text-lg transition">
@@ -278,7 +306,8 @@
                             <span id="pill-ac" class="w-3 h-3 rounded-full bg-slate-600"></span>
                         </button>
 
-                        <button id="device-cinema" onclick="toggleSmartDevice('cinema')"
+                        <!-- Cinema Mode -->
+                        <button id="device-cinema" type="button" onclick="toggleSmartDevice('cinema')"
                             class="glass-panel rounded-xl p-3 flex items-center justify-between text-right transition hover:border-purple-500/40">
                             <div class="flex items-center gap-3">
                                 <div id="icon-cinema" class="w-10 h-10 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center text-lg transition">
@@ -292,7 +321,8 @@
                             <span id="pill-cinema" class="w-3 h-3 rounded-full bg-slate-600"></span>
                         </button>
 
-                        <button onclick="callBakeeza()"
+                        <!-- Call Bakeeza -->
+                        <button type="button" onclick="callBakeeza()"
                             class="glass-panel rounded-xl p-3 flex items-center justify-between text-right transition hover:border-amber-500/50 active:scale-95">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-lg">
@@ -308,13 +338,14 @@
                     </div>
                 </div>
 
+                <!-- Active Countdown Timer Card -->
                 <div id="timerWidget" class="hidden mt-3 rounded-xl bg-gradient-to-l from-amber-500/20 to-orange-600/20 border border-amber-500/40 p-3">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
                             <i class="fa-solid fa-hourglass-half animate-spin"></i>
                             <span id="timerLabel">مؤقت شغال</span>
                         </span>
-                        <button onclick="stopTimer()" class="text-xs text-rose-300 hover:text-rose-200 underline">إلغاء</button>
+                        <button type="button" onclick="stopTimer()" class="text-xs text-rose-300 hover:text-rose-200 underline">إلغاء</button>
                     </div>
                     <div id="timerDisplay" class="mono-font text-2xl font-bold text-white text-center my-1">00:00</div>
                 </div>
@@ -323,11 +354,13 @@
 
         <!-- CENTER COLUMN: SALOUM AI ORB & LIVE CONVERSATION -->
         <section class="lg:col-span-6 glass-panel rounded-3xl p-5 flex flex-col items-center justify-between relative overflow-hidden order-1 lg:order-2">
-            <div class="flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/80 z-10">
-                <span id="stateIndicatorDot" class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
-                <span id="stateStatusText" class="text-xs sm:text-sm font-bold text-cyan-200">جاهز.. قول "يا سلوم" أو اضغط عليّ</span>
+            <!-- Status Pill -->
+            <div class="flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/80 z-10 max-w-full">
+                <span id="stateIndicatorDot" class="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0"></span>
+                <span id="stateStatusText" class="text-xs sm:text-sm font-bold text-cyan-200 truncate">جاهز.. قول "يا سلوم" أو اضغط عليّ</span>
             </div>
 
+            <!-- Interactive Glowing Orb -->
             <div class="my-4 flex flex-col items-center justify-center z-10">
                 <div id="saloumOrb" onclick="activateManualListening()" class="saloum-orb-container">
                     <div class="orb-ring orb-ring-outer"></div>
@@ -343,41 +376,29 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- Voice Recording Fallback Controls (For WebView where SpeechRecognition is blocked) -->
-                <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
-                    <button id="recFallbackBtn" type="button" onclick="toggleVoiceRecordingFallback()"
-                        class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition">
-                        <i id="recFallbackIcon" class="fa-solid fa-record-vinyl"></i>
-                        <span id="recFallbackLabel">تسجيل صوتي بديل (WebView)</span>
-                    </button>
-                    <button type="button" onclick="diagnoseMicEnvironment()"
-                        class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-cyan-500/30 text-cyan-300 text-xs font-bold flex items-center gap-1.5 transition">
-                        <i class="fa-solid fa-stethoscope"></i>
-                        <span>فحص المايك</span>
-                    </button>
-                </div>
-                <audio id="recordedAudioPreview" controls class="hidden mt-2 h-8 max-w-xs"></audio>
             </div>
 
+            <!-- Live Transcript & AI Response Box -->
             <div class="w-full max-w-xl space-y-2.5 z-10">
+                <!-- User Speech Bubble -->
                 <div id="userSpeechBox" class="hidden rounded-2xl bg-slate-800/80 border border-slate-700 px-4 py-2 text-xs sm:text-sm text-slate-300 flex items-center gap-2">
-                    <i class="fa-solid fa-microphone text-emerald-400"></i>
-                    <span id="userTranscriptText" class="italic">...</span>
+                    <i class="fa-solid fa-microphone text-emerald-400 shrink-0"></i>
+                    <span id="userTranscriptText" class="italic break-words">...</span>
                 </div>
 
+                <!-- Saloum Reply Bubble -->
                 <div class="rounded-2xl bg-gradient-to-br from-slate-900/95 to-slate-800/90 border border-cyan-500/30 p-4 shadow-lg min-h-[84px] flex flex-col justify-center">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
                             <i class="fa-solid fa-sparkles"></i>
                             <span>سلوم بيقولك:</span>
                         </span>
-                        <button onclick="stopSpeaking()" class="text-xs text-slate-400 hover:text-white transition" title="اسكت يا سلوم">
+                        <button type="button" onclick="stopSpeaking()" class="text-xs text-slate-400 hover:text-white transition" title="اسكت يا سلوم">
                             <i class="fa-solid fa-volume-xmark"></i> كتم الصوت
                         </button>
                     </div>
                     <p id="saloumResponseText" class="text-sm sm:text-base font-semibold text-white leading-relaxed">
-                        أهلاً بيك يا إسلام! أنا سلوم، جاهز أظبطلك الشقة أو أشغلك مزيكا. جرب تقولي: "يا سلوم شغل أنغامي" أو "إيه أخبار الجو النهاردة؟"
+                        أهلاً بيك يا إسلام! أنا سلوم، جاهز أظبطلك الشقة أو أشغلك مزيكا. جرب تقولي: "يا سلوم شغل أنغامي" أو "ظبط تايمر دقيقتين".
                     </p>
                 </div>
             </div>
@@ -395,49 +416,53 @@
                         <span id="musicStateTag" class="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">متوقف</span>
                     </div>
 
+                    <!-- Built-in Ambient/Chill Synth Player -->
                     <div class="rounded-2xl bg-gradient-to-br from-indigo-950/90 via-purple-950/70 to-slate-900 border border-purple-500/30 p-3.5 mb-3">
                         <div class="flex items-center gap-3 mb-3">
-                            <div id="albumArtBox" class="w-12 h-12 rounded-xl bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center text-white text-xl shadow-lg">
+                            <div id="albumArtBox" class="w-12 h-12 rounded-xl bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center text-white text-xl shadow-lg shrink-0">
                                 <i class="fa-solid fa-compact-disc"></i>
                             </div>
                             <div class="overflow-hidden">
                                 <div id="currentTrackTitle" class="text-sm font-bold text-white truncate">مزيكا رايقة للشقة</div>
-                                <div id="currentTrackArtist" class="text-xs text-purple-300 truncate">سلوم Ambient Synth</div>
+                                <div id="currentTrackArtist" class="text-xs text-purple-300 truncate">سلوم Lo-Fi Chill</div>
                             </div>
                         </div>
 
+                        <!-- Track Selector -->
                         <div class="grid grid-cols-3 gap-1.5 mb-3 text-[11px]">
-                            <button onclick="playAmbientTrack('chill')" class="py-1.5 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">Chill لو-فاي</button>
-                            <button onclick="playAmbientTrack('oriental')" class="py-1.5 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">تقاسيم شرقي</button>
-                            <button onclick="playAmbientTrack('focus')" class="py-1.5 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">تركيز عميق</button>
+                            <button type="button" onclick="playAmbientTrack('chill')" class="py-1.5 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">Chill لو-فاي</button>
+                            <button type="button" onclick="playAmbientTrack('oriental')" class="py-1.5 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">تقاسيم شرقي</button>
+                            <button type="button" onclick="playAmbientTrack('focus')" class="py-1.5 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">تركيز عميق</button>
                         </div>
 
+                        <!-- Player Controls -->
                         <div class="flex items-center justify-between gap-2">
-                            <button onclick="adjustVolume(-0.15)" class="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 text-xs" title="وطي الصوت">
+                            <button type="button" onclick="adjustVolume(-0.15)" class="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 text-xs" title="وطي الصوت">
                                 <i class="fa-solid fa-volume-low"></i>
                             </button>
-                            <button id="playPauseMusicBtn" onclick="toggleBuiltInMusic()" class="flex-1 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs flex items-center justify-center gap-2 transition shadow-md">
+                            <button id="playPauseMusicBtn" type="button" onclick="toggleBuiltInMusic()" class="flex-1 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs flex items-center justify-center gap-2 transition shadow-md">
                                 <i class="fa-solid fa-play"></i>
                                 <span>تشغيل فوري</span>
                             </button>
-                            <button onclick="adjustVolume(0.15)" class="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 text-xs" title="علي الصوت">
+                            <button type="button" onclick="adjustVolume(0.15)" class="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 text-xs" title="علي الصوت">
                                 <i class="fa-solid fa-volume-high"></i>
                             </button>
                         </div>
                     </div>
                 </div>
 
+                <!-- External Apps Integration (Anghami & YouTube) -->
                 <div class="space-y-2">
                     <div class="text-xs font-bold text-slate-400">تشغيل مباشر على التابلت:</div>
-                    <button onclick="launchAnghami()" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-l from-fuchsia-600 to-purple-700 hover:from-fuchsia-500 hover:to-purple-600 text-white font-bold text-xs flex items-center justify-between shadow-lg transition">
+                    <button type="button" onclick="launchAnghami()" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-l from-fuchsia-600 to-purple-700 hover:from-fuchsia-500 hover:to-purple-600 text-white font-bold text-xs flex items-center justify-between shadow-lg transition">
                         <span class="flex items-center gap-2">
                             <i class="fa-solid fa-headphones-simple text-base"></i>
-                            <span>افتح تطبيق أنغامي (Anghami)</span>
+                            <span>افتح أنغامي (Anghami)</span>
                         </span>
                         <i class="fa-solid fa-arrow-up-left-from-square text-xs opacity-80"></i>
                     </button>
 
-                    <button onclick="launchYouTubeMusic()" class="w-full py-2 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs flex items-center justify-between transition">
+                    <button type="button" onclick="launchYouTubeMusic()" class="w-full py-2 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs flex items-center justify-between transition">
                         <span class="flex items-center gap-2">
                             <i class="fa-brands fa-youtube text-rose-500 text-base"></i>
                             <span>يوتيوب ميوزك</span>
@@ -452,32 +477,34 @@
 
     <!-- ==================== BOTTOM QUICK COMMANDS & TEXT INPUT ==================== -->
     <footer class="glass-panel rounded-2xl p-3 flex flex-col md:flex-row items-center gap-3 z-20">
+        <!-- Quick Command Chips -->
         <div class="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 shrink-0">
             <span class="text-xs text-slate-400 font-bold shrink-0 ml-1">جرب تقول:</span>
-            <button onclick="processCommand('شغل ميوزك رايقة')" class="shrink-0 px-3 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-200 text-xs font-bold transition">
+            <button type="button" onclick="runQuickPrompt('شغل ميوزك رايقة')" class="shrink-0 px-3 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-200 text-xs font-bold transition">
                 🎵 شغل ميوزك
             </button>
-            <button onclick="processCommand('شغل أنغامي')" class="shrink-0 px-3 py-1.5 rounded-full bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-200 text-xs font-bold transition">
+            <button type="button" onclick="runQuickPrompt('شغل أنغامي')" class="shrink-0 px-3 py-1.5 rounded-full bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-200 text-xs font-bold transition">
                 🎧 شغل أنغامي
             </button>
-            <button onclick="processCommand('ظبط تايمر دقيقتين')" class="shrink-0 px-3 py-1.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-200 text-xs font-bold transition">
+            <button type="button" onclick="runQuickPrompt('ظبط تايمر دقيقتين')" class="shrink-0 px-3 py-1.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-200 text-xs font-bold transition">
                 ⏱️ تايمر دقيقتين
             </button>
-            <button onclick="processCommand('شغل وضع السينما')" class="shrink-0 px-3 py-1.5 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-200 text-xs font-bold transition">
+            <button type="button" onclick="runQuickPrompt('شغل وضع السينما')" class="shrink-0 px-3 py-1.5 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-200 text-xs font-bold transition">
                 🎬 وضع السينما
             </button>
-            <button onclick="processCommand('اقترح عليا فيلم حلو للسهرة')" class="shrink-0 px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-200 text-xs font-bold transition">
-                🤖 اقتراح فيلم
+            <button type="button" onclick="runQuickPrompt('نادي باكيزة')" class="shrink-0 px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-200 text-xs font-bold transition">
+                🐱 نادي باكيزة
             </button>
         </div>
 
+        <!-- Text Fallback Input -->
         <form onsubmit="handleTextSubmit(event)" class="flex items-center gap-2 w-full">
             <input id="manualTextInput" type="text" placeholder="اكتب أمرك لسلوم هنا أو دوس على المايك واتكلم..."
                 class="flex-1 bg-slate-900/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-4 py-2 text-sm text-white placeholder-slate-500 outline-none transition">
-            <button type="button" onclick="activateManualListening()" class="p-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition" title="تكلم الآن">
+            <button type="button" onclick="activateManualListening()" class="p-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition shrink-0" title="تكلم الآن">
                 <i class="fa-solid fa-microphone"></i>
             </button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition shrink-0">
                 إرسال
             </button>
         </form>
@@ -491,26 +518,29 @@
                     <i class="fa-solid fa-gear text-cyan-400"></i>
                     <span>إعدادات سلوم وربط التابلت</span>
                 </h3>
-                <button onclick="closeSettings()" class="text-slate-400 hover:text-white text-xl">
+                <button type="button" onclick="closeSettings()" class="text-slate-400 hover:text-white text-xl">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
             <div class="space-y-4 text-sm">
+                <!-- Gemini API Key -->
                 <div>
-                    <label class="block font-bold text-cyan-300 mb-1">مفتاح Gemini API (اختياري للاستضافة الخارجية)</label>
-                    <input id="settingApiKey" type="password" placeholder="AIzaSy... (اتركه فارغاً لو شغال جوه المنصة)"
+                    <label class="block font-bold text-cyan-300 mb-1">مفتاح Gemini API (اختياري للردود المفتوحة)</label>
+                    <input id="settingApiKey" type="password" placeholder="AIzaSy... (اتركه فارغاً للردود المحلية الفورية)"
                         class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white mono-font text-xs">
-                    <p class="text-[11px] text-slate-400 mt-1">لو رفعت الملف على GitHub Pages، حط مفتاح Gemini المجاني من Google AI Studio علشان سلوم يرد بذكاء اصطناعي كامل.</p>
+                    <p class="text-[11px] text-slate-400 mt-1">لو حطيت مفتاح Gemini هنا، سلوم هيجاوب على الأسئلة العامة بذكاء، ولو سبته فاضي هيجاوب بردود جاهزة سريعة.</p>
                 </div>
 
+                <!-- MacroDroid / Tasker Webhook -->
                 <div>
                     <label class="block font-bold text-purple-300 mb-1">رابط ربط أندرويد (MacroDroid / Tasker Webhook)</label>
                     <input id="settingWebhookUrl" type="url" placeholder="https://trigger.macrodroid.com/YOUR_ID/saloum"
                         class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white mono-font text-xs">
-                    <p class="text-[11px] text-slate-400 mt-1">أي أمر زي "افتح النور" أو "شغل أنغامي" هيبعت Request فوراً للرابط ده مع باراميتر <code class="text-cyan-300">?action=PLAY_ANGHAMI</code> علشان التابلت ينفذه في الخلفية!</p>
+                    <p class="text-[11px] text-slate-400 mt-1">أي أمر زي "افتح النور" أو "شغل أنغامي" هيبعت Request فوراً للرابط ده مع باراميتر <code class="text-cyan-300">?action=...</code>.</p>
                 </div>
 
+                <!-- Voice Pitch & Speed -->
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block font-bold text-slate-300 mb-1">سرعة صوت سلوم: <span id="rateVal">1.05</span></label>
@@ -524,26 +554,29 @@
                     </div>
                 </div>
 
+                <!-- Quick Tablet Setup Guide -->
                 <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 text-xs space-y-1.5 text-slate-300">
-                    <div class="font-bold text-amber-400"><i class="fa-solid fa-tablet-screen-button"></i> خطوات تثبيت سلوم كجهاز منزلي على التابلت:</div>
-                    <p>1. افتح الصفحة من متصفح <b>Chrome</b> على التابلت ودوس <b>التثبيت وإنشاء اختصار</b> / <b>Install app</b>.</p>
-                    <p>2. فعل زر <b>"النداء التلقائي"</b> فوق علشان سلوم يسمعك أول ما تقول <b>"يا سلوم"</b>.</p>
-                    <p>3. من إعدادات التابلت فعل <b>Stay Awake</b> أثناء الشحن علشان الشاشة متطفيش.</p>
+                    <div class="font-bold text-amber-400"><i class="fa-solid fa-tablet-screen-button"></i> نصائح تشغيل سلوم على التابلت:</div>
+                    <p>1. لو الميكروفون طلب إذن لأول مرة، اضغط <b>Allow / سماح</b>، ولو ظهر رفض راجع أذونات التطبيق في إعدادات التابلت.</p>
+                    <p>2. فعل زر <b>"النداء التلقائي"</b> فوق علشان سلوم يسمعك لما تقول <b>"يا سلوم"</b>.</p>
+                    <p>3. لو الميكروفون مش مدعوم في الغلاف أو المتصفح، استخدم زر المايك اليدوي أو اكتب أمرك تحت.</p>
                 </div>
             </div>
 
             <div class="mt-5 flex justify-end gap-2">
-                <button onclick="closeSettings()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">إلغاء</button>
-                <button onclick="saveSettings()" class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs">حفظ الإعدادات</button>
+                <button type="button" onclick="closeSettings()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">إلغاء</button>
+                <button type="button" onclick="saveSettings()" class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs">حفظ الإعدادات</button>
             </div>
         </div>
     </div>
 
-    <div id="toastMsg" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-cyan-500 text-slate-950 font-bold text-xs shadow-2xl transition"></div>
+    <!-- Toast Notification -->
+    <div id="toastMsg" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-cyan-500 text-slate-950 font-bold text-xs shadow-2xl transition max-w-[90vw] text-center"></div>
 
     <!-- ==================== JAVASCRIPT ENGINE ==================== -->
     <script>
-        if ('serviceWorker' in navigator) {
+        // --- 0. REGISTER PWA SERVICE WORKER SAFELY ---
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js', { scope: './' })
                     .then((reg) => {
@@ -551,26 +584,11 @@
                             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
                         }
                     })
-                    .catch((err) => console.warn('SW registration notice:', err));
+                    .catch(() => {});
             });
         }
 
-        // Keep screen awake on supported browsers/WebViews
-        let wakeLockSentinel = null;
-        async function requestWakeLock() {
-            try {
-                if ('wakeLock' in navigator && !wakeLockSentinel) {
-                    wakeLockSentinel = await navigator.wakeLock.request('screen');
-                }
-            } catch (e) {}
-        }
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') {
-                requestWakeLock();
-            }
-        });
-        requestWakeLock();
-
+        // --- 1. STATE & CONFIGURATION ---
         const DEFAULT_ENV_API_KEY = "";
         let config = {
             apiKey: localStorage.getItem('saloum_api_key') || '',
@@ -583,6 +601,7 @@
             mode: 'idle',
             continuousWakeWord: false,
             awaitingCommandAfterWake: false,
+            micBlocked: false,
             devices: {
                 light: false,
                 ac: false,
@@ -595,6 +614,7 @@
             timerSecondsLeft: 0
         };
 
+        // --- 2. CLOCK & ARABIC DATE ---
         function updateClock() {
             const now = new Date();
             let hours = now.getHours();
@@ -610,6 +630,7 @@
         setInterval(updateClock, 1000);
         updateClock();
 
+        // --- 3. UI VISUAL STATE CONTROLLER ---
         function setSaloumState(newState, statusText = '') {
             appState.mode = newState;
             const orb = document.getElementById('saloumOrb');
@@ -623,52 +644,57 @@
             if (newState === 'listening') {
                 orb.classList.add('state-listening');
                 eq.classList.add('eq-active');
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0';
                 label.textContent = statusText || 'سامعك يا إسلام.. قول أمرك!';
             } else if (newState === 'thinking') {
                 orb.classList.add('state-thinking');
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-purple-400 animate-pulse';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-purple-400 animate-pulse shrink-0';
                 label.textContent = statusText || 'سلوم بيفكر...';
             } else if (newState === 'speaking') {
                 orb.classList.add('state-speaking');
                 eq.classList.add('eq-active');
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse shrink-0';
                 label.textContent = statusText || 'سلوم بيرد عليك...';
             } else {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400';
-                label.textContent = appState.continuousWakeWord
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0';
+                label.textContent = statusText || (appState.continuousWakeWord
                     ? 'في وضع الاستماع.. قول "يا سلوم"'
-                    : 'جاهز.. قول "يا سلوم" أو اضغط عليّ';
+                    : 'جاهز.. قول "يا سلوم" أو اضغط عليّ');
             }
         }
 
+        let toastTimer = null;
         function showToast(msg) {
             const toast = document.getElementById('toastMsg');
             toast.textContent = msg;
             toast.classList.remove('hidden');
-            setTimeout(() => toast.classList.add('hidden'), 3500);
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3400);
         }
 
-        // --- WEB AUDIO API ---
+        // --- 4. WEB AUDIO API: SOUND CHIMES & AMBIENT MUSIC SYNTHESIZER ---
         let audioCtx = null;
         let musicInterval = null;
         let masterGain = null;
 
         function initAudioContext() {
             if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                audioCtx = new AudioContextClass();
                 masterGain = audioCtx.createGain();
                 masterGain.gain.value = appState.musicVolume;
                 masterGain.connect(audioCtx.destination);
             }
             if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
+                audioCtx.resume().catch(() => {});
             }
         }
 
         function playChime(type = 'wake') {
             try {
                 initAudioContext();
+                if (!audioCtx) return;
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
                 osc.connect(gain);
@@ -709,12 +735,19 @@
 
             stopBuiltInMusic(false);
             initAudioContext();
+            if (!audioCtx || !masterGain) {
+                showToast('تعذر تشغيل الصوت على هذا الجهاز');
+                return;
+            }
             appState.musicPlaying = true;
             updateMusicUI();
 
             let step = 0;
             musicInterval = setInterval(() => {
-                if (!appState.musicPlaying) return;
+                if (!appState.musicPlaying || !audioCtx || !masterGain) return;
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
                 const now = audioCtx.currentTime;
                 const osc = audioCtx.createOscillator();
                 const noteGain = audioCtx.createGain();
@@ -780,27 +813,30 @@
             }
         }
 
+        // --- 5. EXTERNAL APP LAUNCHERS (ANGHAMI & YOUTUBE) ---
         function launchAnghami(searchQuery = '') {
             triggerWebhook('PLAY_ANGHAMI', { query: searchQuery });
             const webUrl = searchQuery
                 ? `https://play.anghami.com/search/${encodeURIComponent(searchQuery)}`
                 : 'https://play.anghami.com';
+            const appScheme = searchQuery
+                ? `anghami://search/${encodeURIComponent(searchQuery)}`
+                : 'anghami://';
 
-            const iframe = document.createElement('iframe');
-            iframe.style.display = 'none';
-            iframe.src = searchQuery ? `anghami://search/${encodeURIComponent(searchQuery)}` : 'anghami://';
-            document.body.appendChild(iframe);
+            window.location.href = appScheme;
             setTimeout(() => {
-                document.body.removeChild(iframe);
-                window.open(webUrl, '_blank');
-            }, 600);
+                if (!document.hidden) {
+                    window.open(webUrl, '_blank', 'noopener,noreferrer');
+                }
+            }, 900);
         }
 
         function launchYouTubeMusic() {
             triggerWebhook('PLAY_YOUTUBE', {});
-            window.open('https://music.youtube.com', '_blank');
+            window.open('https://music.youtube.com', '_blank', 'noopener,noreferrer');
         }
 
+        // --- 6. SMART HOME DEVICES & WEBHOOK AUTOMATION ---
         function toggleSmartDevice(deviceKey, forceState = null) {
             const nextState = forceState !== null ? forceState : !appState.devices[deviceKey];
             appState.devices[deviceKey] = nextState;
@@ -833,8 +869,7 @@
 
         function callBakeeza() {
             const msg = "باكيزة! يا باكيزة تعالي هنا يا بسبس!";
-            document.getElementById('saloumResponseText').textContent = msg;
-            speakArabic(msg);
+            finishResponse(msg);
             triggerWebhook('CALL_BAKEEZA', {});
         }
 
@@ -848,6 +883,7 @@
             } catch (err) {}
         }
 
+        // --- 7. COUNTDOWN TIMER ---
         function startCountdownTimer(seconds, label = 'مؤقت سلوم') {
             stopTimer();
             appState.timerSecondsLeft = seconds;
@@ -862,8 +898,7 @@
                     stopTimer();
                     playChime('alarm');
                     const doneMsg = `يا إسلام! الوقت خلص بتاع ${label}!`;
-                    document.getElementById('saloumResponseText').textContent = doneMsg;
-                    speakArabic(doneMsg);
+                    finishResponse(doneMsg);
                 }
             }, 1000);
         }
@@ -883,10 +918,41 @@
             document.getElementById('timerWidget').classList.add('hidden');
         }
 
-        // --- SPEECH RECOGNITION + WEBVIEW DIAGNOSTICS & FALLBACK ---
+        // --- 8. SPEECH RECOGNITION WITH SAFE PERMISSION & LOOP GUARD ---
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         let recognition = null;
         let isRecognizing = false;
+        let restartTimeout = null;
+
+        function clearRestartTimeout() {
+            if (restartTimeout) {
+                clearTimeout(restartTimeout);
+                restartTimeout = null;
+            }
+        }
+
+        async function ensureMicStreamIfPossible() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                return true;
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                stream.getTracks().forEach(t => t.stop());
+                appState.micBlocked = false;
+                return true;
+            } catch (err) {
+                if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+                    appState.micBlocked = true;
+                    appState.continuousWakeWord = false;
+                    updateWakeWordUI();
+                    showToast('صلاحية الميكروفون مرفوضة — فعّلها من إعدادات التابلت');
+                    document.getElementById('saloumResponseText').textContent =
+                        'الميكروفون مقفول على التابلت. افتح إعدادات التابلت -> التطبيقات -> الأذونات واسمح بالميكروفون، أو اكتب أمرك تحت.';
+                    return false;
+                }
+                return true;
+            }
+        }
 
         if (SpeechRecognition) {
             recognition = new SpeechRecognition();
@@ -920,7 +986,7 @@
                 if (appState.continuousWakeWord && !appState.awaitingCommandAfterWake) {
                     if (wakeRegex.test(cleanText)) {
                         const commandAfterWake = cleanText.replace(wakeRegex, '').trim();
-                        if (isFinal && commandAfterWake.length > 2) {
+                        if (isFinal && commandAfterWake.length > 1) {
                             playChime('wake');
                             processCommand(commandAfterWake);
                         } else if (isFinal) {
@@ -940,18 +1006,27 @@
 
             recognition.onerror = (event) => {
                 isRecognizing = false;
-                const errType = event.error || 'unknown';
-                if (errType === 'not-allowed' || errType === 'service-not-allowed') {
-                    const msg = 'الـ WebView مانع أو رافض إذن التعرف الصوتي (SpeechRecognition). جرّب "تسجيل صوتي بديل" أو افتح في Chrome.';
-                    showToast(msg);
-                    document.getElementById('saloumResponseText').textContent = msg;
+                clearRestartTimeout();
+
+                if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                    appState.micBlocked = true;
                     appState.continuousWakeWord = false;
                     updateWakeWordUI();
-                } else if (errType !== 'no-speech' && errType !== 'aborted') {
-                    const msg = `حصلت مشكلة في التعرف الصوتي جوه الـ WebView (${errType}). جرّب التسجيل الصوتي البديل أو الكتابة.`;
-                    showToast(msg);
-                    document.getElementById('saloumResponseText').textContent = msg;
+                    setSaloumState('idle', 'الميكروفون محتاج إذن من التابلت');
+                    showToast('الميكروفون مرفوض (NotAllowedError) — اسمح له من إعدادات التابلت');
+                    document.getElementById('saloumResponseText').textContent =
+                        'مش قادر أفتح الميكروفون بسبب رفض الإذن. فعل إذن الميكروفون للتطبيق من إعدادات التابلت أو استخدم الكتابة تحت.';
+                    return;
                 }
+
+                if (event.error === 'audio-capture') {
+                    appState.continuousWakeWord = false;
+                    updateWakeWordUI();
+                    setSaloumState('idle', 'مفيش ميكروفون متاح حالياً');
+                    showToast('لم يتم العثور على ميكروفون نشط');
+                    return;
+                }
+
                 if (appState.mode === 'listening') {
                     setSaloumState('idle');
                 }
@@ -959,139 +1034,72 @@
 
             recognition.onend = () => {
                 isRecognizing = false;
+                clearRestartTimeout();
+
+                if (appState.micBlocked) {
+                    setSaloumState('idle', 'الميكروفون محتاج إذن من التابلت');
+                    return;
+                }
+
                 if (appState.continuousWakeWord && appState.mode !== 'speaking' && appState.mode !== 'thinking') {
-                    setTimeout(() => {
-                        try { if (!isRecognizing) recognition.start(); } catch (e) {}
-                    }, 450);
+                    restartTimeout = setTimeout(() => {
+                        if (appState.continuousWakeWord && !isRecognizing && !appState.micBlocked && appState.mode !== 'speaking') {
+                            try { recognition.start(); } catch (e) {}
+                        }
+                    }, 500);
                 } else if (appState.mode === 'listening') {
                     setSaloumState('idle');
                 }
             };
         }
 
-        function activateManualListening() {
+        async function activateManualListening() {
             if (!recognition) {
-                const msg = 'محرك SpeechRecognition غير متاح جوه الـ WebView ده. جرّب "تسجيل صوتي بديل" أو اكتب أمرك بالأسفل.';
-                showToast(msg);
-                document.getElementById('saloumResponseText').textContent = msg;
+                showToast('المتصفح لا يدعم التعرف الصوتي، استخدم الكتابة بالأسفل');
+                document.getElementById('manualTextInput')?.focus();
                 return;
             }
+            clearRestartTimeout();
             stopSpeaking();
+            const ok = await ensureMicStreamIfPossible();
+            if (!ok) return;
+
             playChime('wake');
             appState.awaitingCommandAfterWake = true;
             setSaloumState('listening', 'سامعك يا إسلام.. اتكلم دلوقتي');
             try {
-                if (!isRecognizing) {
-                    recognition.start();
-                } else {
-                    recognition.stop();
-                    setTimeout(() => {
-                        try { recognition.start(); } catch (e) {}
-                    }, 200);
-                }
+                if (!isRecognizing) recognition.start();
             } catch (e) {
-                const msg = 'تعذر تشغيل الميكروفون عبر SpeechRecognition جوه الـ WebView. جرّب "تسجيل صوتي بديل".';
-                showToast(msg);
-                document.getElementById('saloumResponseText').textContent = msg;
                 setSaloumState('idle');
             }
         }
 
-        // Fallback audio recorder via getUserMedia + MediaRecorder
-        let mediaRecorder = null;
-        let recordedChunks = [];
-        let isRecordingFallback = false;
-
-        async function toggleVoiceRecordingFallback() {
-            const btnLabel = document.getElementById('recFallbackLabel');
-            const btnIcon = document.getElementById('recFallbackIcon');
-            const audioEl = document.getElementById('recordedAudioPreview');
-
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                const msg = 'واجهة getUserMedia غير متاحة في هذا الـ WebView.';
-                showToast(msg);
-                document.getElementById('saloumResponseText').textContent = msg;
-                return;
-            }
-
-            if (!isRecordingFallback) {
-                try {
-                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                    recordedChunks = [];
-                    mediaRecorder = new MediaRecorder(stream);
-                    mediaRecorder.ondataavailable = (e) => {
-                        if (e.data && e.data.size > 0) recordedChunks.push(e.data);
-                    };
-                    mediaRecorder.onstop = () => {
-                        stream.getTracks().forEach(t => t.stop());
-                        const blob = new Blob(recordedChunks, { type: 'audio/webm' });
-                        const url = URL.createObjectURL(blob);
-                        audioEl.src = url;
-                        audioEl.classList.remove('hidden');
-                        setSaloumState('idle');
-                        document.getElementById('saloumResponseText').textContent =
-                            'الميكروفون شغال وبيسجل صوتك جوه الـ WebView! اسمع المقطع تحت أو اكتب/قول أمرك.';
-                    };
-                    mediaRecorder.start();
-                    isRecordingFallback = true;
-                    btnLabel.textContent = 'إيقاف التسجيل البديل';
-                    btnIcon.className = 'fa-solid fa-stop text-rose-400';
-                    setSaloumState('listening', 'بيسجل صوتك (وضع بديل)... دوس إيقاف لما تخلص');
-                } catch (err) {
-                    const msg = `رفض أو فشل الوصول للمايك عبر getUserMedia (${err.name || err.message || 'خطأ'}). تأكد من إذن الميكروفون.`;
-                    showToast(msg);
-                    document.getElementById('saloumResponseText').textContent = msg;
-                }
-            } else {
-                try {
-                    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-                        mediaRecorder.stop();
-                    }
-                } catch (e) {}
-                isRecordingFallback = false;
-                btnLabel.textContent = 'تسجيل صوتي بديل (WebView)';
-                btnIcon.className = 'fa-solid fa-record-vinyl';
-            }
-        }
-
-        async function diagnoseMicEnvironment() {
-            const hasSpeech = Boolean(SpeechRecognition);
-            const hasMediaDevices = Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-            let streamStatus = 'لم يتم الفحص';
-            if (hasMediaDevices) {
-                try {
-                    const s = await navigator.mediaDevices.getUserMedia({ audio: true });
-                    s.getTracks().forEach(t => t.stop());
-                    streamStatus = 'متاح ويعمل (getUserMedia OK)';
-                } catch (e) {
-                    streamStatus = `مرفوض/متعذر (${e.name || 'Error'})`;
-                }
-            } else {
-                streamStatus = 'غير مدعوم في الـ WebView';
-            }
-
-            const report = `فحص المايك: SpeechRecognition=${hasSpeech ? 'موجود' : 'غير موجود'} | getUserMedia=${streamStatus}. لو getUserMedia شغال وSpeechRecognition واقف، فالسبب من قيود SpeechRecognition جوه WebView.`;
-            document.getElementById('saloumResponseText').textContent = report;
-            showToast('تم فحص المايك وعرض النتيجة');
-        }
-
-        function toggleContinuousListening() {
+        async function toggleContinuousListening() {
             if (!recognition) {
                 showToast('المتصفح لا يدعم التعرف الصوتي المستمر');
                 return;
             }
-            appState.continuousWakeWord = !appState.continuousWakeWord;
-            updateWakeWordUI();
+            clearRestartTimeout();
 
-            if (appState.continuousWakeWord) {
+            if (!appState.continuousWakeWord) {
+                const ok = await ensureMicStreamIfPossible();
+                if (!ok) return;
+
+                appState.continuousWakeWord = true;
+                updateWakeWordUI();
                 playChime('wake');
-                showToast('تم تفعيل النداء التلقائي: قول "يا سلوم" في أي وقت');
+                showToast('تم تفعيل النداء التلقائي: قول "يا سلوم"');
                 setSaloumState('idle');
-                try { if (!isRecognizing) recognition.start(); } catch (e) {}
+                try {
+                    if (!isRecognizing && appState.mode !== 'speaking') recognition.start();
+                } catch (e) {}
             } else {
+                appState.continuousWakeWord = false;
                 appState.awaitingCommandAfterWake = false;
+                updateWakeWordUI();
                 try { recognition.stop(); } catch (e) {}
                 setSaloumState('idle');
+                showToast('تم إيقاف النداء التلقائي');
             }
         }
 
@@ -1110,39 +1118,77 @@
             }
         }
 
+        // --- 9. TEXT-TO-SPEECH ---
         function speakArabic(text) {
+            clearRestartTimeout();
+            if (recognition && isRecognizing) {
+                try { recognition.stop(); } catch (e) {}
+            }
+
             if (!('speechSynthesis' in window)) {
                 setSaloumState('idle');
                 return;
             }
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'ar-EG';
-            utterance.rate = config.voiceRate;
-            utterance.pitch = config.voicePitch;
 
-            const voices = window.speechSynthesis.getVoices();
-            const arabicVoice = voices.find(v => v.lang.includes('ar-EG'))
-                             || voices.find(v => v.lang.includes('ar'));
-            if (arabicVoice) utterance.voice = arabicVoice;
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ar-EG';
+                utterance.rate = config.voiceRate;
+                utterance.pitch = config.voicePitch;
 
-            utterance.onstart = () => setSaloumState('speaking');
-            utterance.onend = () => {
+                const voices = window.speechSynthesis.getVoices() || [];
+                const arabicVoice = voices.find(v => /ar(-|_)?eg/i.test(v.lang))
+                                 || voices.find(v => /^ar/i.test(v.lang));
+                if (arabicVoice) utterance.voice = arabicVoice;
+
+                let finished = false;
+                const onDone = () => {
+                    if (finished) return;
+                    finished = true;
+                    setSaloumState('idle');
+                    if (appState.continuousWakeWord && recognition && !isRecognizing && !appState.micBlocked) {
+                        restartTimeout = setTimeout(() => {
+                            try {
+                                if (appState.continuousWakeWord && !isRecognizing && appState.mode === 'idle') {
+                                    recognition.start();
+                                }
+                            } catch (e) {}
+                        }, 450);
+                    }
+                };
+
+                utterance.onstart = () => setSaloumState('speaking');
+                utterance.onend = onDone;
+                utterance.onerror = onDone;
+
+                setSaloumState('speaking');
+                window.speechSynthesis.speak(utterance);
+
+                // Safety fallback timer if engine never fires onend
+                const approxMs = Math.max(2500, Math.min(12000, text.length * 90));
+                setTimeout(() => {
+                    if (!finished && appState.mode === 'speaking') {
+                        onDone();
+                    }
+                }, approxMs);
+            } catch (e) {
                 setSaloumState('idle');
-                if (appState.continuousWakeWord && recognition && !isRecognizing) {
-                    try { recognition.start(); } catch (e) {}
-                }
-            };
-            utterance.onerror = () => setSaloumState('idle');
-
-            window.speechSynthesis.speak(utterance);
+            }
         }
 
         function stopSpeaking() {
             if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
+                try { window.speechSynthesis.cancel(); } catch (e) {}
             }
             setSaloumState('idle');
+        }
+
+        // --- 10. COMMAND ROUTER & GEMINI AI BRAIN ---
+        function runQuickPrompt(prompt) {
+            document.getElementById('userSpeechBox').classList.remove('hidden');
+            document.getElementById('userTranscriptText').textContent = prompt;
+            processCommand(prompt);
         }
 
         function handleTextSubmit(e) {
@@ -1158,34 +1204,44 @@
 
         async function processCommand(commandText) {
             setSaloumState('thinking', 'سلوم بيفكر في طلبك...');
-            const lower = commandText.toLowerCase();
+            const lower = commandText.toLowerCase().trim();
 
-            if (lower.includes('انغامي') || lower.includes('أنغامي')) {
-                const query = commandText.replace(/(شغل|افتح|على|علي|انغامي|أنغامي)/g, '').trim();
+            if (lower.includes('انغامي') || lower.includes('أنغامي') || lower.includes('anghami')) {
+                const query = commandText.replace(/(شغل|افتح|على|علي|انغامي|أنغامي|anghami)/gi, '').trim();
                 const reply = query
-                    ? `من عنيا يا إسلام، هفتحلك أنغامي وأشغلك ${query} حالاً.`
-                    : `حاضر، بفتحلك أنغامي دلوقتي علشان تسمع اللي على مزاجك.`;
+                    ? `من عنيا يا إسلام، بفتحلك أنغامي على ${query} حالاً.`
+                    : `حاضر يا إسلام، بفتحلك أنغامي دلوقتي.`;
                 finishResponse(reply);
                 launchAnghami(query);
                 return;
             }
 
-            if (lower.includes('وقف') && (lower.includes('ميوزك') || lower.includes('مزيكا') || lower.includes('اغاني') || lower.includes('أغاني') || lower.includes('الصوت'))) {
+            if (lower.includes('يوتيوب') || lower.includes('youtube')) {
+                finishResponse('حاضر، بفتحلك يوتيوب ميوزك.');
+                launchYouTubeMusic();
+                return;
+            }
+
+            if ((lower.includes('وقف') || lower.includes('اقفل') || lower.includes('اطفي') || lower.includes('اسكت')) &&
+                (lower.includes('ميوزك') || lower.includes('مزيكا') || lower.includes('اغاني') || lower.includes('أغاني') || lower.includes('موسيقى'))) {
                 stopBuiltInMusic();
                 finishResponse('تم، وقفت المزيكا.');
                 return;
             }
+
             if (lower.includes('شغل') && (lower.includes('ميوزك') || lower.includes('مزيكا') || lower.includes('اغاني') || lower.includes('أغاني') || lower.includes('موسيقى'))) {
                 const track = lower.includes('شرقي') ? 'oriental' : (lower.includes('تركيز') ? 'focus' : 'chill');
                 playAmbientTrack(track);
                 finishResponse('شغلتلك مزيكا رايقة تظبط مود الشقة.');
                 return;
             }
+
             if (lower.includes('علي الصوت') || lower.includes('ارفع الصوت')) {
                 adjustVolume(0.2);
                 finishResponse('عليت الصوت شوية.');
                 return;
             }
+
             if (lower.includes('وطي الصوت') || lower.includes('اخفض الصوت')) {
                 adjustVolume(-0.2);
                 finishResponse('وطيت الصوت حاضر.');
@@ -1193,16 +1249,22 @@
             }
 
             if (lower.includes('تايمر') || lower.includes('مؤقت') || lower.includes('منبه')) {
+                if (lower.includes('الغ') || lower.includes('وقف') || lower.includes('الغي')) {
+                    stopTimer();
+                    finishResponse('لغيت التايمر حاضر.');
+                    return;
+                }
                 const numMatch = lower.match(/(\d+)/);
                 let seconds = 120;
                 if (lower.includes('دقيقتين')) seconds = 120;
                 else if (lower.includes('نص ساعة')) seconds = 1800;
                 else if (numMatch) {
                     const val = parseInt(numMatch[1], 10);
-                    seconds = lower.includes('ثاني') || lower.includes('ثوان') ? val : val * 60;
+                    seconds = (lower.includes('ثاني') || lower.includes('ثوان')) ? val : val * 60;
                 }
-                startCountdownTimer(seconds, `مؤقت (${Math.round(seconds/60) || seconds} ${seconds < 60 ? 'ثانية' : 'دقيقة'})`);
-                finishResponse(`تمام يا إسلام، ظبطتلك التايمر وهنبهك أول ما يخلص.`);
+                const labelText = seconds < 60 ? `${seconds} ثانية` : `${Math.max(1, Math.round(seconds / 60))} دقيقة`;
+                startCountdownTimer(seconds, `مؤقت (${labelText})`);
+                finishResponse(`تمام يا إسلام، ظبطتلك التايمر على ${labelText} وهنبهك لما يخلص.`);
                 return;
             }
 
@@ -1213,19 +1275,22 @@
                 finishResponse(state ? 'نورتلك إضاءة الصالة.' : 'قفلت إضاءة الصالة.');
                 return;
             }
+
             if (lower.includes('التكييف') || lower.includes('تكييف')) {
                 const turnOff = lower.includes('اقفل') || lower.includes('اطفي');
                 toggleSmartDevice('ac', !turnOff);
                 finishResponse(!turnOff ? 'شغلتلك التكييف على ٢٢ درجة.' : 'قفلت التكييف.');
                 return;
             }
+
             if (lower.includes('السينما') || lower.includes('سينما')) {
                 const turnOff = lower.includes('اقفل') || lower.includes('الغي');
                 toggleSmartDevice('cinema', !turnOff);
                 if (!turnOff) toggleSmartDevice('light', false);
-                finishResponse(!turnOff ? 'فعلتلك وضع السينما وهديت الإضاءة. مشاهدة ممتعة!' : 'رجعت الشقة للوضع العادي.');
+                finishResponse(!turnOff ? 'فعلتلك وضع السينما وهديت الإضاءة.' : 'رجعت الشقة للوضع العادي.');
                 return;
             }
+
             if (lower.includes('باكيزة')) {
                 callBakeeza();
                 return;
@@ -1235,8 +1300,20 @@
                 const aiReply = await askGeminiSaloum(commandText);
                 finishResponse(aiReply);
             } catch (err) {
-                finishResponse('أنا معاك يا إسلام! تقدر تطلب مني أشغل مزيكا أو أنغامي، أظبط تايمر، أو أتحكم في إضاءة الشقة.');
+                finishResponse(buildSmartLocalFallback(commandText));
             }
+        }
+
+        function buildSmartLocalFallback(text) {
+            if (text.includes('الساعة') || text.includes('الوقت')) {
+                const clock = document.getElementById('liveClock')?.textContent || '';
+                const ampm = document.getElementById('liveAmPm')?.textContent || '';
+                return `الساعة دلوقتي ${clock} ${ampm} يا إسلام.`;
+            }
+            if (text.includes('ازيك') || text.includes('عامل ايه') || text.includes('أخبارك')) {
+                return 'الحمد لله يا إسلام زي الفل ومصحصحلك. تحب أعملك إيه دلوقتي؟';
+            }
+            return 'أنا معاك يا إسلام! اقدر أشغل مزيكا أو أنغامي، أظبط تايمر، أتحكم في النور والتكييف ووضع السينما، أو أنادي باكيزة.';
         }
 
         function finishResponse(text) {
@@ -1250,7 +1327,7 @@
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(activeKey)}`;
 
             const systemPrompt = `أنت "سلوم" (Saloum)، مساعد منزلي ذكي شغال على تابلت في شقة إسلام طارق في القاهرة.
-اتكلم بالعامية المصرية الطبيعية، خفيفة الدم، الودودة، والمختصرة جداً (جملتين أو تلاتة بالكتير علشان ردك هيتنطق بالصوت).
+اتكلم بالعامية المصرية الطبيعية، خفيفة الدم، الودودة، والمختصرة جداً (جملتين بالكتير علشان ردك هيتنطق بالصوت).
 متستخدمش رموز تعبيرية كتير أو علامات تنسيق معقدة علشان النطق الصوتي يكون سلس.`;
 
             const payload = {
@@ -1258,29 +1335,19 @@
                 systemInstruction: { parts: [{ text: systemPrompt }] }
             };
 
-            let delay = 1000;
-            for (let attempt = 0; attempt < 3; attempt++) {
-                try {
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    if (!response.ok) throw new Error('API Error');
-                    const data = await response.json();
-                    const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (replyText) {
-                        return replyText.replace(/[*#_`]/g, '').trim();
-                    }
-                } catch (e) {
-                    if (attempt === 2) throw e;
-                    await new Promise(r => setTimeout(r, delay));
-                    delay *= 2;
-                }
-            }
-            throw new Error('Fallback triggered');
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!response.ok) throw new Error('API Error');
+            const data = await response.json();
+            const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!replyText) throw new Error('Empty Reply');
+            return replyText.replace(/[*#_`]/g, '').trim();
         }
 
+        // --- 11. SETTINGS & FULLSCREEN HELPERS ---
         function openSettings() {
             document.getElementById('settingApiKey').value = config.apiKey;
             document.getElementById('settingWebhookUrl').value = config.webhookUrl;
@@ -1318,7 +1385,10 @@
             }
         }
 
-        window.speechSynthesis?.getVoices();
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
     </script>
 </body>
 </html>
