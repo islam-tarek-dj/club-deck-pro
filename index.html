@@ -1,2594 +1,1241 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#101215" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>CLUB DECK PRO — Dual Deck DJ Studio</title>
-  <style>
-    :root {
-      --bg-app: #0f1114;
-      --bg-panel: #171a1f;
-      --bg-panel-2: #1e2229;
-      --bg-slot: #111418;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text-primary: #f2f4f7;
-      --text-secondary: #9aa3b2;
-      --text-muted: #67707e;
-
-      --accent-blue: #1e88ff;
-      --accent-blue-glow: rgba(30, 136, 255, 0.35);
-      --accent-green: #22c55e;
-      --accent-green-glow: rgba(34, 197, 94, 0.32);
-      --accent-amber: #f59e0b;
-      --accent-amber-glow: rgba(245, 158, 11, 0.32);
-      --accent-red: #ef4444;
-      --wave-low: #f59e0b;
-      --wave-high: #38bdf8;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background: var(--bg-app);
-      color: var(--text-primary);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Kufi Arabic", sans-serif;
-    }
-
-    /* Main 100dvh Landscape Stage */
-    .dj-app {
-      display: grid;
-      grid-template-rows: 34px minmax(82px, 1.05fr) 54px minmax(150px, 1.55fr) 66px;
-      width: 100%;
-      height: 100dvh;
-      padding: env(safe-area-inset-top, 4px) env(safe-area-inset-right, 8px) env(safe-area-inset-bottom, 4px) env(safe-area-inset-left, 8px);
-      gap: 5px;
-      background: radial-gradient(circle at 50% 0%, #1b1f26 0%, #0f1114 70%);
-    }
-
-    /* 0. Top Utility Bar */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 0 6px;
-      background: rgba(23, 26, 31, 0.85);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      font-size: 11px;
-      overflow-x: auto;
-    }
-
-    .brand-tag {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      color: var(--text-primary);
-      flex-shrink: 0;
-    }
-
-    .brand-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-blue);
-      box-shadow: 0 0 8px var(--accent-blue);
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-
-    .mini-btn {
-      height: 24px;
-      padding: 0 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-panel-2);
-      color: var(--text-primary);
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-      transition: background 0.15s, border-color 0.15s, transform 0.08s;
-    }
-
-    .mini-btn:active {
-      transform: scale(0.96);
-    }
-
-    .mini-btn.active {
-      background: rgba(30, 136, 255, 0.22);
-      border-color: var(--accent-blue);
-      color: #8cc4ff;
-    }
-
-    .mini-btn.auto-active {
-      background: rgba(34, 197, 94, 0.22);
-      border-color: var(--accent-green);
-      color: #86efac;
-    }
-
-    .mini-btn.rec.recording {
-      background: rgba(239, 68, 68, 0.24);
-      border-color: var(--accent-red);
-      color: #fca5a5;
-      animation: pulseRec 1s infinite;
-    }
-
-    @keyframes pulseRec {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
-      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
-    }
-
-    /* 1. Top Decks & Overview Waveforms */
-    .top-decks {
-      display: grid;
-      grid-template-columns: 1fr 22px 1fr;
-      gap: 6px;
-      min-height: 0;
-      direction: ltr;
-    }
-
-    .deck-header-card {
-      display: grid;
-      grid-template-rows: 22px 1fr 26px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      padding: 4px 6px;
-      min-width: 0;
-    }
-
-    .track-meta-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 11px;
-      line-height: 1.1;
-      overflow: hidden;
-    }
-
-    .track-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .platter-mini {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #2a2f37 22%, #111317 25%, #242932 65%, #111317 70%);
-      border: 1px solid rgba(255,255,255,0.18);
-      flex-shrink: 0;
-    }
-
-    .platter-mini.spinning {
-      animation: spinDisc 2.4s linear infinite;
-    }
-
-    @keyframes spinDisc {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .track-name {
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      color: var(--text-primary);
-    }
-
-    .track-sub {
-      color: var(--text-secondary);
-      font-size: 10px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .track-time {
-      font-variant-numeric: tabular-nums;
-      font-weight: 700;
-      color: #cbd5e1;
-      flex-shrink: 0;
-    }
-
-    .overview-canvas-wrap {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      min-height: 24px;
-      background: var(--bg-slot);
-      border-radius: 5px;
-      overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.04);
-      touch-action: none;
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    .deck-stats-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      margin-top: 3px;
-    }
-
-    .bpm-box {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      background: var(--bg-slot);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      border-radius: 5px;
-      padding: 1px 6px;
-      cursor: pointer;
-    }
-
-    .bpm-val {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--accent-amber);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .pitch-key-col {
-      display: flex;
-      flex-direction: column;
-      font-size: 9px;
-      line-height: 1.1;
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .deck-tool-icons {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .icon-slot {
-      width: 24px;
-      height: 20px;
-      border-radius: 4px;
-      background: var(--bg-panel-2);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      font-size: 10px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .icon-slot.active {
-      background: rgba(30, 136, 255, 0.25);
-      border-color: var(--accent-blue);
-      color: #fff;
-    }
-
-    /* Center Master Level Meter */
-    .center-meter-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: 6px;
-      padding: 4px 3px;
-    }
-
-    .meter-bars {
-      display: flex;
-      gap: 2px;
-      width: 100%;
-      height: 100%;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .meter-ch {
-      width: 5px;
-      height: 100%;
-      background: #0b0d10;
-      border-radius: 2px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .meter-fill {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 15%;
-      background: linear-gradient(to top, #22c55e 0%, #22c55e 65%, #f59e0b 85%, #ef4444 100%);
-      transition: height 0.05s linear;
-    }
-
-    /* 2. Sync & Beatgrid Strip */
-    .sync-strip {
-      display: grid;
-      grid-template-columns: 78px 34px 1fr 34px 78px;
-      align-items: center;
-      gap: 6px;
-      min-height: 0;
-      direction: ltr;
-    }
-
-    .sync-btn {
-      height: 36px;
-      border-radius: 6px;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      background: linear-gradient(180deg, #1d74d8 0%, #1353a1 100%);
-      color: #fff;
-      font-weight: 800;
-      font-size: 12px;
-      letter-spacing: 0.6px;
-      cursor: pointer;
-      box-shadow: 0 2px 10px rgba(30, 136, 255, 0.25);
-      transition: transform 0.08s, filter 0.15s;
-    }
-
-    .sync-btn:active {
-      transform: scale(0.96);
-    }
-
-    .sync-btn.synced {
-      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
-      box-shadow: 0 0 14px var(--accent-blue-glow);
-    }
-
-    .pad-quick-btn {
-      height: 32px;
-      border-radius: 5px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-panel-2);
-      color: var(--text-primary);
-      cursor: pointer;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 2px;
-      padding: 6px;
-    }
-
-    .pad-quick-btn span {
-      background: var(--accent-blue);
-      border-radius: 1px;
-      opacity: 0.85;
-    }
-
-    .beatgrid-box {
-      position: relative;
-      height: 100%;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: 7px;
-      overflow: hidden;
-      touch-action: none;
-    }
-
-    .bars-badge {
-      position: absolute;
-      top: 3px;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-size: 10px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      background: rgba(15, 17, 20, 0.78);
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .bars-badge.a {
-      left: 6px;
-      color: #7dd3fc;
-    }
-
-    .bars-badge.b {
-      right: 6px;
-      color: #fcd34d;
-    }
-
-    /* 3. Main 3-Column Mixer Grid (EQ + Center Channels + Filter) */
-    .mixer-grid {
-      display: grid;
-      grid-template-columns: 1fr 136px 1fr;
-      gap: 6px;
-      min-height: 0;
-      direction: ltr;
-    }
-
-    .deck-eq-panel {
-      display: grid;
-      grid-template-columns: 54px 1fr 56px;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      padding: 6px 8px;
-    }
-
-    .mode-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .mode-btn {
-      height: 26px;
-      border-radius: 5px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-panel-2);
-      color: var(--text-secondary);
-      font-size: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.14s;
-    }
-
-    .mode-btn.active {
-      background: rgba(30, 136, 255, 0.22);
-      border-color: var(--accent-blue);
-      color: #fff;
-    }
-
-    .eq-sliders-col {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      height: 100%;
-      padding: 2px 0;
-      gap: 4px;
-    }
-
-    .eq-row {
-      display: grid;
-      grid-template-columns: 34px 1fr;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .eq-label {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      text-align: right;
-    }
-
-    .eq-right-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      height: 100%;
-      padding: 2px 0;
-    }
-
-    .eq-reset-btn {
-      width: 44px;
-      height: 24px;
-      border-radius: 5px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-panel-2);
-      color: var(--text-primary);
-      font-size: 10px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    /* Horizontal Touch Slider */
-    .h-slider {
-      position: relative;
-      height: 22px;
-      border-radius: 6px;
-      background: var(--bg-slot);
-      border: 1px solid rgba(255,255,255,0.06);
-      touch-action: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-    }
-
-    .h-track-line {
-      position: absolute;
-      left: 10px;
-      right: 10px;
-      height: 3px;
-      background: rgba(255,255,255,0.12);
-      border-radius: 2px;
-    }
-
-    .h-fill {
-      position: absolute;
-      height: 3px;
-      background: var(--accent-blue);
-      border-radius: 2px;
-      pointer-events: none;
-    }
-
-    .h-thumb {
-      position: absolute;
-      width: 14px;
-      height: 20px;
-      border-radius: 4px;
-      background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
-      border: 1px solid #0f172a;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.6);
-      transform: translateX(-50%);
-      pointer-events: none;
-    }
-
-    /* Rotary Knob */
-    .knob-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      touch-action: none;
-      cursor: ns-resize;
-    }
-
-    .knob-dial {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #2b303a, #13161b);
-      border: 2px solid rgba(56, 189, 248, 0.45);
-      position: relative;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.55);
-    }
-
-    .knob-indicator {
-      position: absolute;
-      top: 4px;
-      left: 50%;
-      width: 2px;
-      height: 10px;
-      background: var(--wave-high);
-      transform-origin: 50% 13px;
-      transform: translateX(-50%) rotate(0deg);
-      border-radius: 2px;
-    }
-
-    .knob-label {
-      font-size: 9px;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
-
-    /* Center Mixer Column */
-    .center-mixer-col {
-      display: grid;
-      grid-template-columns: 1fr 44px 1fr;
-      align-items: center;
-      gap: 3px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      padding: 6px 4px;
-    }
-
-    .v-slider {
-      position: relative;
-      width: 28px;
-      height: 100%;
-      min-height: 92px;
-      margin: 0 auto;
-      border-radius: 6px;
-      background: var(--bg-slot);
-      border: 1px solid rgba(255,255,255,0.06);
-      touch-action: none;
-      cursor: pointer;
-    }
-
-    .v-track-line {
-      position: absolute;
-      top: 8px;
-      bottom: 8px;
-      left: 50%;
-      width: 3px;
-      transform: translateX(-50%);
-      background: rgba(255,255,255,0.12);
-      border-radius: 2px;
-    }
-
-    .v-fill {
-      position: absolute;
-      bottom: 8px;
-      left: 50%;
-      width: 3px;
-      transform: translateX(-50%);
-      background: var(--accent-blue);
-      border-radius: 2px;
-      pointer-events: none;
-    }
-
-    .v-thumb {
-      position: absolute;
-      left: 3px;
-      right: 3px;
-      height: 14px;
-      border-radius: 4px;
-      background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
-      border: 1px solid #0f172a;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.6);
-      transform: translateY(-50%);
-      pointer-events: none;
-    }
-
-    .center-filter-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      height: 100%;
-      gap: 4px;
-    }
-
-    .filter-pill {
-      width: 100%;
-      padding: 4px 2px;
-      border-radius: 5px;
-      background: var(--bg-panel-2);
-      border: 1px solid var(--border-subtle);
-      font-size: 8px;
-      font-weight: 800;
-      text-align: center;
-      color: var(--text-secondary);
-      line-height: 1.15;
-    }
-
-    .filter-on-btn {
-      width: 100%;
-      height: 26px;
-      border-radius: 5px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-panel-2);
-      color: var(--text-primary);
-      font-size: 10px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .filter-on-btn.active {
-      background: rgba(34, 197, 94, 0.22);
-      border-color: var(--accent-green);
-      color: #86efac;
-    }
-
-    /* 4. Transport & Crossfader Footer */
-    .transport-bar {
-      display: grid;
-      grid-template-columns: 58px 72px 1fr 72px 58px;
-      align-items: center;
-      gap: 8px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: 9px;
-      padding: 4px 10px;
-      direction: ltr;
-    }
-
-    .play-circle {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      border: 2px solid var(--accent-green);
-      background: rgba(34, 197, 94, 0.12);
-      color: #4ade80;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      margin: 0 auto;
-      box-shadow: 0 0 12px rgba(34, 197, 94, 0.18);
-      transition: transform 0.08s, background 0.15s;
-    }
-
-    .play-circle:active {
-      transform: scale(0.94);
-    }
-
-    .play-circle.playing {
-      background: rgba(34, 197, 94, 0.28);
-      box-shadow: 0 0 18px var(--accent-green-glow);
-    }
-
-    .cue-circle {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      border: 2px solid var(--accent-amber);
-      background: rgba(245, 158, 11, 0.12);
-      color: #fbbf24;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      margin: 0 auto;
-      transition: transform 0.08s, background 0.15s;
-    }
-
-    .cue-circle:active {
-      transform: scale(0.94);
-      background: rgba(245, 158, 11, 0.28);
-    }
-
-    .crossfader-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      padding: 0 6px;
-    }
-
-    .xfade-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 9px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .xfade-slider {
-      position: relative;
-      height: 28px;
-      border-radius: 7px;
-      background: var(--bg-slot);
-      border: 1px solid rgba(255,255,255,0.08);
-      touch-action: none;
-      cursor: pointer;
-    }
-
-    .xfade-center-mark {
-      position: absolute;
-      top: 4px;
-      bottom: 4px;
-      left: 50%;
-      width: 2px;
-      background: rgba(255,255,255,0.2);
-      transform: translateX(-50%);
-    }
-
-    .xfade-thumb {
-      position: absolute;
-      top: 2px;
-      bottom: 2px;
-      width: 24px;
-      border-radius: 5px;
-      background: linear-gradient(180deg, #f8fafc 0%, #94a3b8 100%);
-      border: 1px solid #0f172a;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.65);
-      transform: translateX(-50%);
-      pointer-events: none;
-    }
-
-    /* Drawers / Modals */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 7, 10, 0.72);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-      padding: 12px;
-    }
-
-    .drawer-backdrop.open {
-      display: flex;
-    }
-
-    .drawer-card {
-      width: min(700px, 96vw);
-      max-height: 86dvh;
-      overflow-y: auto;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 14px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
-    }
-
-    .drawer-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .drawer-title {
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .close-btn {
-      background: var(--bg-panel-2);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .pads-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .pad-tile {
-      height: 54px;
-      border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.14);
-      background: var(--bg-panel-2);
-      color: #fff;
-      font-weight: 700;
-      font-size: 11px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-    }
-
-    .pad-tile.set {
-      background: rgba(30, 136, 255, 0.25);
-      border-color: var(--accent-blue);
-    }
-
-    .loop-row {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
-    }
-
-    .loop-chip {
-      padding: 8px 4px;
-      border-radius: 6px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-panel-2);
-      color: var(--text-primary);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .loop-chip.active {
-      background: rgba(34, 197, 94, 0.25);
-      border-color: var(--accent-green);
-      color: #86efac;
-    }
-
-    .library-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: var(--bg-panel-2);
-      border: 1px solid var(--border-subtle);
-      margin-bottom: 6px;
-      font-size: 12px;
-    }
-
-    .load-pair {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .search-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .search-input {
-      flex: 1;
-      height: 34px;
-      border-radius: 7px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-slot);
-      color: var(--text-primary);
-      padding: 0 10px;
-      font-size: 12px;
-    }
-
-    .setting-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px;
-      border-radius: 8px;
-      background: var(--bg-panel-2);
-      border: 1px solid var(--border-subtle);
-      margin-bottom: 8px;
-      font-size: 12px;
-    }
-
-    .setting-select {
-      height: 30px;
-      border-radius: 6px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-slot);
-      color: var(--text-primary);
-      padding: 0 8px;
-      font-size: 11px;
-    }
-
-    .rotate-hint {
-      display: none;
-    }
-
-    @media (orientation: portrait) and (max-width: 640px) {
-      .rotate-hint {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        background: rgba(245, 158, 11, 0.14);
-        border: 1px solid rgba(245, 158, 11, 0.4);
-        color: #fcd34d;
-        font-size: 10px;
-        padding: 3px 7px;
-        border-radius: 6px;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#050811">
+    <title>سلوم | المساعد المنزلي الذكي</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --orb-primary: #06b6d4;
+            --orb-secondary: #8b5cf6;
+            --orb-glow: rgba(6, 182, 212, 0.45);
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at 50% 35%, #0f172a 0%, #050811 70%, #02040a 100%);
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .mono-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Ambient Background Grid */
+        .ambient-grid {
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+        }
+
+        /* Glassmorphism Panels */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .glass-card-active {
+            background: rgba(6, 182, 212, 0.14);
+            border-color: rgba(6, 182, 212, 0.45);
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.2);
+        }
+
+        /* Saloum AI Core Orb Animations */
+        .saloum-orb-container {
+            position: relative;
+            width: 210px;
+            height: 210px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .saloum-orb-container:active {
+            transform: scale(0.94);
+        }
+
+        .orb-ring {
+            position: absolute;
+            border-radius: 50%;
+            transition: all 0.5s ease;
+        }
+
+        .orb-ring-outer {
+            width: 100%;
+            height: 100%;
+            border: 2px solid rgba(6, 182, 212, 0.25);
+            box-shadow: 0 0 40px var(--orb-glow), inset 0 0 30px var(--orb-glow);
+            animation: spinSlow 14s linear infinite;
+        }
+
+        .orb-ring-middle {
+            width: 82%;
+            height: 82%;
+            border: 3px dashed rgba(139, 92, 246, 0.45);
+            animation: spinReverse 10s linear infinite;
+        }
+
+        .orb-core {
+            width: 64%;
+            height: 64%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #22d3ee, #0284c7 45%, #4f46e5 85%, #1e1b4b 100%);
+            box-shadow: 0 0 35px rgba(34, 211, 238, 0.65), inset 0 0 20px rgba(255, 255, 255, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: all 0.4s ease;
+        }
+
+        /* State: Listening (Active Voice Capture) */
+        .state-listening .orb-ring-outer {
+            border-color: #10b981;
+            box-shadow: 0 0 65px rgba(16, 185, 129, 0.75), inset 0 0 35px rgba(16, 185, 129, 0.5);
+            animation: pulseFast 1.2s ease-in-out infinite;
+        }
+        .state-listening .orb-core {
+            background: radial-gradient(circle at 30% 30%, #34d399, #059669 50%, #065f46 100%);
+            box-shadow: 0 0 50px rgba(16, 185, 129, 0.9);
+            transform: scale(1.08);
+        }
+
+        /* State: Thinking (Processing AI) */
+        .state-thinking .orb-ring-outer {
+            border-color: #a855f7;
+            border-width: 3px;
+            animation: spinFast 1.5s linear infinite;
+            box-shadow: 0 0 60px rgba(168, 85, 247, 0.8);
+        }
+        .state-thinking .orb-core {
+            background: radial-gradient(circle at 30% 30%, #c084fc, #7e22ce 55%, #3b0764 100%);
+            animation: pulseFast 0.8s ease-in-out infinite;
+        }
+
+        /* State: Speaking */
+        .state-speaking .orb-ring-outer {
+            border-color: #38bdf8;
+            box-shadow: 0 0 70px rgba(56, 189, 248, 0.85);
+            animation: speakWave 0.6s ease-in-out infinite alternate;
+        }
+        .state-speaking .orb-core {
+            background: radial-gradient(circle at 30% 30%, #7dd3fc, #0284c7 50%, #1d4ed8 100%);
+            transform: scale(1.05);
+        }
+
+        /* Equalizer Bars */
+        .eq-bar {
+            width: 4px;
+            height: 8px;
+            background: #22d3ee;
+            border-radius: 999px;
+            transition: height 0.15s ease;
+        }
+        .eq-active .eq-bar:nth-child(1) { animation: eqBounce 0.45s ease-in-out infinite alternate; }
+        .eq-active .eq-bar:nth-child(2) { animation: eqBounce 0.35s ease-in-out infinite alternate 0.1s; }
+        .eq-active .eq-bar:nth-child(3) { animation: eqBounce 0.55s ease-in-out infinite alternate 0.2s; }
+        .eq-active .eq-bar:nth-child(4) { animation: eqBounce 0.4s ease-in-out infinite alternate 0.15s; }
+        .eq-active .eq-bar:nth-child(5) { animation: eqBounce 0.5s ease-in-out infinite alternate 0.05s; }
+
+        @keyframes spinSlow { 100% { transform: rotate(360deg); } }
+        @keyframes spinReverse { 100% { transform: rotate(-360deg); } }
+        @keyframes spinFast { 100% { transform: rotate(360deg); } }
+        @keyframes pulseFast {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        @keyframes speakWave {
+            0% { transform: scale(0.98); }
+            100% { transform: scale(1.12); }
+        }
+        @keyframes eqBounce {
+            0% { height: 6px; }
+            100% { height: 24px; }
+        }
+
+        /* Cinema Mode Dimming */
+        body.cinema-mode {
+            background: radial-gradient(circle at 50% 40%, #090612 0%, #010103 85%);
+        }
+        body.cinema-mode .glass-panel {
+            background: rgba(8, 10, 18, 0.78);
+            border-color: rgba(139, 92, 246, 0.15);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 10px; }
+    </style>
 </head>
-<body>
-  <div class="dj-app" id="djApp">
-    <!-- 0. Top Bar -->
-    <header class="topbar">
-      <div class="brand-tag">
-        <span class="brand-dot"></span>
-        <span id="txtBrand">CLUB DECK PRO</span>
-        <span class="rotate-hint" id="txtRotate">لف الموبايل بالعرض</span>
-      </div>
-      <div class="top-actions">
-        <button class="mini-btn" id="btnAutoDj" onclick="toggleAutoDj()">⚡ <span id="txtAutoDj">AUTO</span></button>
-        <button class="mini-btn" id="btnSearch" onclick="openSearchModal()">🔎 <span id="txtSearch">بحث</span></button>
-        <button class="mini-btn" id="btnLibrary" onclick="openModal('libraryModal')">🎵 <span id="txtLibrary">مكتبة</span></button>
-        <button class="mini-btn" id="btnSettings" onclick="openModal('settingsModal')">⚙️ <span id="txtSettings">إعدادات</span></button>
-        <button class="mini-btn rec" id="btnRec" onclick="toggleRecord()">⏺ <span id="txtRec">REC</span></button>
-        <button class="mini-btn" id="btnLang" onclick="toggleLanguage()">EN / عربي</button>
-      </div>
+<body class="min-h-screen flex flex-col justify-between ambient-grid p-3 sm:p-5">
+
+    <!-- ==================== TOP STATUS BAR ==================== -->
+    <header class="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 z-20">
+        <!-- Clock & Date -->
+        <div class="flex items-center gap-4">
+            <div class="bg-cyan-500/10 border border-cyan-500/30 px-3.5 py-1.5 rounded-xl flex items-center gap-2.5">
+                <i class="fa-regular fa-clock text-cyan-400 text-lg"></i>
+                <span id="liveClock" class="mono-font text-2xl sm:text-3xl font-bold tracking-wider text-white">04:08</span>
+                <span id="liveAmPm" class="text-xs font-bold text-cyan-400 mt-1">م</span>
+            </div>
+            <div class="hidden sm:block">
+                <div id="liveDate" class="text-sm font-bold text-slate-200">الأربعاء، ١٦ ديسمبر ٢٠٢٦</div>
+                <div class="text-xs text-slate-400 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>شقة إسلام • وضع الاستعداد الذكي</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weather & Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Weather Pill -->
+            <div class="glass-panel rounded-xl px-3 py-1.5 flex items-center gap-2 text-sm">
+                <i class="fa-solid fa-cloud-sun text-amber-400 text-base"></i>
+                <span class="font-bold text-slate-200">القاهرة</span>
+                <span class="mono-font font-bold text-cyan-300">21°C</span>
+            </div>
+
+            <!-- Always Listening Wake-Word Switch -->
+            <button id="wakeWordToggleBtn" onclick="toggleContinuousListening()" 
+                class="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-800/70 hover:bg-slate-800 transition text-xs sm:text-sm font-bold"
+                title="تفعيل الاستماع المستمر لكلمة يا سلوم">
+                <span id="wakeWordDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+                <span id="wakeWordLabel">النداء التلقائي: متوقف</span>
+            </button>
+
+            <!-- Fullscreen Button -->
+            <button onclick="toggleFullscreen()" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition" title="ملء الشاشة">
+                <i class="fa-solid fa-expand"></i>
+            </button>
+
+            <!-- Settings Modal Trigger -->
+            <button onclick="openSettings()" class="p-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 transition" title="إعدادات سلوم والربط">
+                <i class="fa-solid fa-sliders"></i>
+            </button>
+        </div>
     </header>
 
-    <!-- 1. Top Decks & Overview Waveforms -->
-    <section class="top-decks">
-      <!-- Deck A Header -->
-      <div class="deck-header-card">
-        <div class="track-meta-row">
-          <div class="track-title-wrap">
-            <div class="platter-mini" id="platterA"></div>
-            <span class="track-name" id="titleA">Club Groove A</span>
-            <span class="track-sub" id="artistA">Built-in Beat</span>
-          </div>
-          <span class="track-time" id="timeA">-01:00</span>
-        </div>
+    <!-- ==================== MAIN DASHBOARD GRID ==================== -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 my-4 items-stretch">
 
-        <div class="overview-canvas-wrap" id="overviewWrapA">
-          <canvas id="overviewCanvasA"></canvas>
-        </div>
+        <!-- RIGHT COLUMN: SMART HOME & AUTOMATION CARDS (3 Cols on lg) -->
+        <section class="lg:col-span-3 flex flex-col gap-3 order-2 lg:order-1">
+            <div class="glass-panel rounded-2xl p-4 flex-1 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-sm font-bold text-slate-300 flex items-center gap-2">
+                            <i class="fa-solid fa-house-signal text-cyan-400"></i>
+                            <span>التحكم في الشقة</span>
+                        </h2>
+                        <span id="webhookBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">محلي + Webhook</span>
+                    </div>
 
-        <div class="deck-stats-row">
-          <div class="bpm-box" onclick="nudgeBpm('A', 0)" title="Reset BPM">
-            <span class="bpm-val" id="bpmValA">128.0</span>
-          </div>
-          <div class="pitch-key-col">
-            <span id="pitchPctA">+0.0%</span>
-            <span id="keyValA">4A</span>
-          </div>
-          <div class="deck-tool-icons">
-            <button class="icon-slot" id="eqToggleA" onclick="toggleEqPanel('A')" title="EQ">EQ</button>
-            <button class="icon-slot" onclick="nudgeBpm('A', -stepBpm())">-</button>
-            <button class="icon-slot" onclick="nudgeBpm('A', stepBpm())">+</button>
-          </div>
-        </div>
-      </div>
+                    <div class="grid grid-cols-2 lg:grid-cols-1 gap-2.5">
+                        <!-- Living Room Light -->
+                        <button id="device-light" onclick="toggleSmartDevice('light')" 
+                            class="glass-panel rounded-xl p-3 flex items-center justify-between text-right transition hover:border-cyan-500/40">
+                            <div class="flex items-center gap-3">
+                                <div id="icon-light" class="w-10 h-10 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center text-lg transition">
+                                    <i class="fa-solid fa-lightbulb"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-bold text-white">إضاءة الصالة</div>
+                                    <div id="status-light" class="text-xs text-slate-400">مقفول</div>
+                                </div>
+                            </div>
+                            <span id="pill-light" class="w-3 h-3 rounded-full bg-slate-600"></span>
+                        </button>
 
-      <!-- Center Master Level Meter -->
-      <div class="center-meter-col">
-        <div class="meter-bars">
-          <div class="meter-ch"><div class="meter-fill" id="meterL"></div></div>
-          <div class="meter-ch"><div class="meter-fill" id="meterR"></div></div>
-        </div>
-      </div>
+                        <!-- AC Control -->
+                        <button id="device-ac" onclick="toggleSmartDevice('ac')" 
+                            class="glass-panel rounded-xl p-3 flex items-center justify-between text-right transition hover:border-cyan-500/40">
+                            <div class="flex items-center gap-3">
+                                <div id="icon-ac" class="w-10 h-10 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center text-lg transition">
+                                    <i class="fa-solid fa-snowflake"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-bold text-white">التكييف (22°)</div>
+                                    <div id="status-ac" class="text-xs text-slate-400">مقفول</div>
+                                </div>
+                            </div>
+                            <span id="pill-ac" class="w-3 h-3 rounded-full bg-slate-600"></span>
+                        </button>
 
-      <!-- Deck B Header -->
-      <div class="deck-header-card">
-        <div class="track-meta-row">
-          <div class="track-title-wrap">
-            <div class="platter-mini" id="platterB"></div>
-            <span class="track-name" id="titleB">Underground Tech B</span>
-            <span class="track-sub" id="artistB">Built-in Bass</span>
-          </div>
-          <span class="track-time" id="timeB">-01:00</span>
-        </div>
+                        <!-- Cinema Mode -->
+                        <button id="device-cinema" onclick="toggleSmartDevice('cinema')" 
+                            class="glass-panel rounded-xl p-3 flex items-center justify-between text-right transition hover:border-purple-500/40">
+                            <div class="flex items-center gap-3">
+                                <div id="icon-cinema" class="w-10 h-10 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center text-lg transition">
+                                    <i class="fa-solid fa-film"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-bold text-white">وضع السينما</div>
+                                    <div id="status-cinema" class="text-xs text-slate-400">عادي</div>
+                                </div>
+                            </div>
+                            <span id="pill-cinema" class="w-3 h-3 rounded-full bg-slate-600"></span>
+                        </button>
 
-        <div class="overview-canvas-wrap" id="overviewWrapB">
-          <canvas id="overviewCanvasB"></canvas>
-        </div>
+                        <!-- Call Bakeeza (Fun Easter Egg / Pet Call) -->
+                        <button onclick="callBakeeza()" 
+                            class="glass-panel rounded-xl p-3 flex items-center justify-between text-right transition hover:border-amber-500/50 active:scale-95">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-lg">
+                                    <i class="fa-solid fa-cat"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-bold text-white">نادي باكيزة</div>
+                                    <div class="text-xs text-amber-300/80">نداء صوتي</div>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-volume-high text-amber-400 text-xs"></i>
+                        </button>
+                    </div>
+                </div>
 
-        <div class="deck-stats-row">
-          <div class="deck-tool-icons">
-            <button class="icon-slot" id="eqToggleB" onclick="toggleEqPanel('B')" title="EQ">EQ</button>
-            <button class="icon-slot" onclick="nudgeBpm('B', -stepBpm())">-</button>
-            <button class="icon-slot" onclick="nudgeBpm('B', stepBpm())">+</button>
-          </div>
-          <div class="pitch-key-col" style="text-align:right;">
-            <span id="pitchPctB">+0.0%</span>
-            <span id="keyValB">2A</span>
-          </div>
-          <div class="bpm-box" onclick="nudgeBpm('B', 0)" title="Reset BPM">
-            <span class="bpm-val" id="bpmValB">128.0</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. Sync & Beatgrid Strip -->
-    <section class="sync-strip">
-      <button class="sync-btn" id="syncBtnA" onclick="syncDeck('A')">SYNC</button>
-      <button class="pad-quick-btn" onclick="openPads('A')" title="Pads A">
-        <span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span>
-      </button>
-
-      <div class="beatgrid-box" id="beatgridWrap">
-        <span class="bars-badge a" id="barsA">0.0 Bars</span>
-        <span class="bars-badge b" id="barsB">0.0 Bars</span>
-        <canvas id="beatgridCanvas"></canvas>
-      </div>
-
-      <button class="pad-quick-btn" onclick="openPads('B')" title="Pads B">
-        <span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span>
-      </button>
-      <button class="sync-btn" id="syncBtnB" onclick="syncDeck('B')">SYNC</button>
-    </section>
-
-    <!-- 3. 3-Column Mixer Grid -->
-    <section class="mixer-grid">
-      <!-- Deck A EQ & Modes -->
-      <div class="deck-eq-panel">
-        <div class="mode-stack">
-          <button class="mode-btn" id="padsBtnA" onclick="openPads('A')">PADS</button>
-          <button class="mode-btn" id="fxBtnA" onclick="openFx('A')">FX</button>
-          <button class="mode-btn" id="slipBtnA" onclick="toggleSlip('A')">SLIP</button>
-        </div>
-
-        <div class="eq-sliders-col">
-          <div class="eq-row">
-            <span class="eq-label">HI</span>
-            <div class="h-slider" id="eqHiA" data-min="-12" data-max="12" data-val="0">
-              <div class="h-track-line"></div>
-              <div class="h-fill"></div>
-              <div class="h-thumb"></div>
+                <!-- Active Countdown Timer Card -->
+                <div id="timerWidget" class="hidden mt-3 rounded-xl bg-gradient-to-l from-amber-500/20 to-orange-600/20 border border-amber-500/40 p-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-hourglass-half animate-spin"></i>
+                            <span id="timerLabel">مؤقت شغال</span>
+                        </span>
+                        <button onclick="stopTimer()" class="text-xs text-rose-300 hover:text-rose-200 underline">إلغاء</button>
+                    </div>
+                    <div id="timerDisplay" class="mono-font text-2xl font-bold text-white text-center my-1">00:00</div>
+                </div>
             </div>
-          </div>
-          <div class="eq-row">
-            <span class="eq-label">MID</span>
-            <div class="h-slider" id="eqMidA" data-min="-12" data-max="12" data-val="0">
-              <div class="h-track-line"></div>
-              <div class="h-fill"></div>
-              <div class="h-thumb"></div>
+        </section>
+
+        <!-- CENTER COLUMN: SALOUM AI ORB & LIVE CONVERSATION (6 Cols on lg) -->
+        <section class="lg:col-span-6 glass-panel rounded-3xl p-5 flex flex-col items-center justify-between relative overflow-hidden order-1 lg:order-2">
+            <!-- Status Pill -->
+            <div class="flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/80 z-10">
+                <span id="stateIndicatorDot" class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                <span id="stateStatusText" class="text-xs sm:text-sm font-bold text-cyan-200">جاهز.. قول "يا سلوم" أو اضغط عليّ</span>
             </div>
-          </div>
-          <div class="eq-row">
-            <span class="eq-label">LOW</span>
-            <div class="h-slider" id="eqLowA" data-min="-12" data-max="12" data-val="0">
-              <div class="h-track-line"></div>
-              <div class="h-fill"></div>
-              <div class="h-thumb"></div>
+
+            <!-- Interactive Glowing Orb -->
+            <div class="my-4 flex flex-col items-center justify-center z-10">
+                <div id="saloumOrb" onclick="activateManualListening()" class="saloum-orb-container">
+                    <div class="orb-ring orb-ring-outer"></div>
+                    <div class="orb-ring orb-ring-middle"></div>
+                    <div class="orb-core">
+                        <span class="text-2xl sm:text-3xl font-black tracking-wide text-white drop-shadow">سلوم</span>
+                        <div id="orbEqualizer" class="flex items-center gap-1 mt-1.5 h-6">
+                            <span class="eq-bar"></span>
+                            <span class="eq-bar"></span>
+                            <span class="eq-bar"></span>
+                            <span class="eq-bar"></span>
+                            <span class="eq-bar"></span>
+                        </div>
+                    </div>
+                </div>
             </div>
-          </div>
-        </div>
 
-        <div class="eq-right-col">
-          <button class="eq-reset-btn" onclick="resetEq('A')">EQ</button>
-          <div class="knob-wrap" id="trimKnobA" data-min="-12" data-max="12" data-val="0">
-            <div class="knob-dial"><div class="knob-indicator"></div></div>
-            <span class="knob-label">TRIM</span>
-          </div>
-        </div>
-      </div>
+            <!-- Live Transcript & AI Response Box -->
+            <div class="w-full max-w-xl space-y-2.5 z-10">
+                <!-- User Speech Bubble -->
+                <div id="userSpeechBox" class="hidden rounded-2xl bg-slate-800/80 border border-slate-700 px-4 py-2 text-xs sm:text-sm text-slate-300 flex items-center gap-2">
+                    <i class="fa-solid fa-microphone text-emerald-400"></i>
+                    <span id="userTranscriptText" class="italic">...</span>
+                </div>
 
-      <!-- Center Mixer Column -->
-      <div class="center-mixer-col">
-        <div class="v-slider" id="volSliderA" data-min="0" data-max="1" data-val="0.85">
-          <div class="v-track-line"></div>
-          <div class="v-fill"></div>
-          <div class="v-thumb"></div>
-        </div>
-
-        <div class="center-filter-stack">
-          <div class="v-slider" id="filterSlider" data-min="-1" data-max="1" data-val="0" style="min-height: 52px;">
-            <div class="v-track-line"></div>
-            <div class="v-fill"></div>
-            <div class="v-thumb"></div>
-          </div>
-          <div class="filter-pill" id="txtFilterMix">FILTER<br/>MIX</div>
-          <button class="filter-on-btn active" id="filterOnBtn" onclick="toggleFilterActive()">ON</button>
-        </div>
-
-        <div class="v-slider" id="volSliderB" data-min="0" data-max="1" data-val="0.85">
-          <div class="v-track-line"></div>
-          <div class="v-fill"></div>
-          <div class="v-thumb"></div>
-        </div>
-      </div>
-
-      <!-- Deck B EQ & Modes -->
-      <div class="deck-eq-panel">
-        <div class="eq-right-col">
-          <button class="eq-reset-btn" onclick="resetEq('B')">EQ</button>
-          <div class="knob-wrap" id="trimKnobB" data-min="-12" data-max="12" data-val="0">
-            <div class="knob-dial"><div class="knob-indicator"></div></div>
-            <span class="knob-label">TRIM</span>
-          </div>
-        </div>
-
-        <div class="eq-sliders-col">
-          <div class="eq-row">
-            <span class="eq-label">HI</span>
-            <div class="h-slider" id="eqHiB" data-min="-12" data-max="12" data-val="0">
-              <div class="h-track-line"></div>
-              <div class="h-fill"></div>
-              <div class="h-thumb"></div>
+                <!-- Saloum Reply Bubble -->
+                <div class="rounded-2xl bg-gradient-to-br from-slate-900/95 to-slate-800/90 border border-cyan-500/30 p-4 shadow-lg min-h-[84px] flex flex-col justify-center">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-sparkles"></i>
+                            <span>سلوم بيقولك:</span>
+                        </span>
+                        <button onclick="stopSpeaking()" class="text-xs text-slate-400 hover:text-white transition" title="اسكت يا سلوم">
+                            <i class="fa-solid fa-volume-xmark"></i> كتم الصوت
+                        </button>
+                    </div>
+                    <p id="saloumResponseText" class="text-sm sm:text-base font-semibold text-white leading-relaxed">
+                        أهلاً بيك يا إسلام! أنا سلوم، جاهز أظبطلك الشقة أو أشغلك مزيكا. جرب تقولي: "يا سلوم شغل أنغامي" أو "إيه أخبار الجو النهاردة؟"
+                    </p>
+                </div>
             </div>
-          </div>
-          <div class="eq-row">
-            <span class="eq-label">MID</span>
-            <div class="h-slider" id="eqMidB" data-min="-12" data-max="12" data-val="0">
-              <div class="h-track-line"></div>
-              <div class="h-fill"></div>
-              <div class="h-thumb"></div>
+        </section>
+
+        <!-- LEFT COLUMN: MUSIC & ANGHAMI MEDIA HUB (3 Cols on lg) -->
+        <section class="lg:col-span-3 flex flex-col gap-3 order-3">
+            <div class="glass-panel rounded-2xl p-4 flex-1 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-sm font-bold text-slate-300 flex items-center gap-2">
+                            <i class="fa-solid fa-music text-purple-400"></i>
+                            <span>المزيكا والصوتيات</span>
+                        </h2>
+                        <span id="musicStateTag" class="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">متوقف</span>
+                    </div>
+
+                    <!-- Built-in Ambient/Chill Synth Player -->
+                    <div class="rounded-2xl bg-gradient-to-br from-indigo-950/90 via-purple-950/70 to-slate-900 border border-purple-500/30 p-3.5 mb-3">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div id="albumArtBox" class="w-12 h-12 rounded-xl bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center text-white text-xl shadow-lg">
+                                <i class="fa-solid fa-compact-disc"></i>
+                            </div>
+                            <div class="overflow-hidden">
+                                <div id="currentTrackTitle" class="text-sm font-bold text-white truncate">مزيكا رايقة للشقة</div>
+                                <div id="currentTrackArtist" class="text-xs text-purple-300 truncate">سلوم Ambient Synth</div>
+                            </div>
+                        </div>
+
+                        <!-- Track Selector -->
+                        <div class="grid grid-cols-3 gap-1.5 mb-3 text-[11px]">
+                            <button onclick="playAmbientTrack('chill')" class="py-1.5 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">Chill لو-فاي</button>
+                            <button onclick="playAmbientTrack('oriental')" class="py-1.5 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">تقاسيم شرقي</button>
+                            <button onclick="playAmbientTrack('focus')" class="py-1.5 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">تركيز عميق</button>
+                        </div>
+
+                        <!-- Player Controls -->
+                        <div class="flex items-center justify-between gap-2">
+                            <button onclick="adjustVolume(-0.15)" class="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 text-xs" title="وطي الصوت">
+                                <i class="fa-solid fa-volume-low"></i>
+                            </button>
+                            <button id="playPauseMusicBtn" onclick="toggleBuiltInMusic()" class="flex-1 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs flex items-center justify-center gap-2 transition shadow-md">
+                                <i class="fa-solid fa-play"></i>
+                                <span>تشغيل فوري</span>
+                            </button>
+                            <button onclick="adjustVolume(0.15)" class="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 text-xs" title="علي الصوت">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- External Apps Integration (Anghami & YouTube) -->
+                <div class="space-y-2">
+                    <div class="text-xs font-bold text-slate-400">تشغيل مباشر على التابلت:</div>
+                    <button onclick="launchAnghami()" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-l from-fuchsia-600 to-purple-700 hover:from-fuchsia-500 hover:to-purple-600 text-white font-bold text-xs flex items-center justify-between shadow-lg transition">
+                        <span class="flex items-center gap-2">
+                            <i class="fa-solid fa-headphones-simple text-base"></i>
+                            <span>افتح تطبيق أنغامي (Anghami)</span>
+                        </span>
+                        <i class="fa-solid fa-arrow-up-left-from-square text-xs opacity-80"></i>
+                    </button>
+
+                    <button onclick="launchYouTubeMusic()" class="w-full py-2 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs flex items-center justify-between transition">
+                        <span class="flex items-center gap-2">
+                            <i class="fa-brands fa-youtube text-rose-500 text-base"></i>
+                            <span>يوتيوب ميوزك</span>
+                        </span>
+                        <i class="fa-solid fa-arrow-up-left-from-square text-xs opacity-60"></i>
+                    </button>
+                </div>
             </div>
-          </div>
-          <div class="eq-row">
-            <span class="eq-label">LOW</span>
-            <div class="h-slider" id="eqLowB" data-min="-12" data-max="12" data-val="0">
-              <div class="h-track-line"></div>
-              <div class="h-fill"></div>
-              <div class="h-thumb"></div>
-            </div>
-          </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== BOTTOM QUICK COMMANDS & TEXT INPUT ==================== -->
+    <footer class="glass-panel rounded-2xl p-3 flex flex-col md:flex-row items-center gap-3 z-20">
+        <!-- Quick Command Chips -->
+        <div class="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 shrink-0">
+            <span class="text-xs text-slate-400 font-bold shrink-0 ml-1">جرب تقول:</span>
+            <button onclick="processCommand('شغل ميوزك رايقة')" class="shrink-0 px-3 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-200 text-xs font-bold transition">
+                🎵 شغل ميوزك
+            </button>
+            <button onclick="processCommand('شغل أنغامي')" class="shrink-0 px-3 py-1.5 rounded-full bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-200 text-xs font-bold transition">
+                🎧 شغل أنغامي
+            </button>
+            <button onclick="processCommand('ظبط تايمر دقيقتين')" class="shrink-0 px-3 py-1.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-200 text-xs font-bold transition">
+                ⏱️ تايمر دقيقتين
+            </button>
+            <button onclick="processCommand('شغل وضع السينما')" class="shrink-0 px-3 py-1.5 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-200 text-xs font-bold transition">
+                🎬 وضع السينما
+            </button>
+            <button onclick="processCommand('اقترح عليا فيلم حلو للسهرة')" class="shrink-0 px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-200 text-xs font-bold transition">
+                🤖 اقتراح فيلم
+            </button>
         </div>
 
-        <div class="mode-stack">
-          <button class="mode-btn" id="padsBtnB" onclick="openPads('B')">PADS</button>
-          <button class="mode-btn" id="fxBtnB" onclick="openFx('B')">FX</button>
-          <button class="mode-btn" id="slipBtnB" onclick="toggleSlip('B')">SLIP</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. Transport & Crossfader Footer -->
-    <footer class="transport-bar">
-      <button class="play-circle" id="playBtnA" onclick="togglePlay('A')" title="Play A">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>
-      </button>
-
-      <button class="cue-circle" id="cueBtnA" onclick="triggerCue('A')">CUE</button>
-
-      <div class="crossfader-wrap">
-        <div class="xfade-labels">
-          <span>DECK A</span>
-          <span>CROSSFADER</span>
-          <span>DECK B</span>
-        </div>
-        <div class="xfade-slider" id="crossfader" data-min="-1" data-max="1" data-val="0">
-          <div class="xfade-center-mark"></div>
-          <div class="xfade-thumb"></div>
-        </div>
-      </div>
-
-      <button class="cue-circle" id="cueBtnB" onclick="triggerCue('B')">CUE</button>
-
-      <button class="play-circle" id="playBtnB" onclick="togglePlay('B')" title="Play B">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>
-      </button>
+        <!-- Text Fallback Input -->
+        <form onsubmit="handleTextSubmit(event)" class="flex items-center gap-2 w-full">
+            <input id="manualTextInput" type="text" placeholder="اكتب أمرك لسلوم هنا أو دوس على المايك واتكلم..." 
+                class="flex-1 bg-slate-900/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-4 py-2 text-sm text-white placeholder-slate-500 outline-none transition">
+            <button type="button" onclick="activateManualListening()" class="p-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition" title="تكلم الآن">
+                <i class="fa-solid fa-microphone"></i>
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">
+                إرسال
+            </button>
+        </form>
     </footer>
-  </div>
 
-  <!-- Pads & Loop Modal -->
-  <div class="drawer-backdrop" id="padsModal" onclick="closeOnBackdrop(event, 'padsModal')">
-    <div class="drawer-card">
-      <div class="drawer-head">
-        <span class="drawer-title" id="padsModalTitle">HOT CUES & LOOPS — DECK A</span>
-        <button class="close-btn" onclick="closeModal('padsModal')">✕</button>
-      </div>
-      <div class="pads-grid" id="hotCuesGrid"></div>
-      <div style="font-size:11px; color:var(--text-secondary); margin-bottom:6px;" id="txtLoopSection">Beat Loops (Bars)</div>
-      <div class="loop-row" id="loopRow"></div>
-    </div>
-  </div>
+    <!-- ==================== SETTINGS & ANDROID INTEGRATION MODAL ==================== -->
+    <div id="settingsModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl max-w-lg w-full p-6 border border-cyan-500/30 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+                <h3 class="text-lg font-black text-white flex items-center gap-2">
+                    <i class="fa-solid fa-gear text-cyan-400"></i>
+                    <span>إعدادات سلوم وربط التابلت</span>
+                </h3>
+                <button onclick="closeSettings()" class="text-slate-400 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
 
-  <!-- FX Modal -->
-  <div class="drawer-backdrop" id="fxModal" onclick="closeOnBackdrop(event, 'fxModal')">
-    <div class="drawer-card">
-      <div class="drawer-head">
-        <span class="drawer-title" id="fxModalTitle">LIVE FX — DECK A</span>
-        <button class="close-btn" onclick="closeModal('fxModal')">✕</button>
-      </div>
-      <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:12px;">
-        <button class="pad-tile" id="fxDelayBtn" onclick="toggleFxType('delay')">ECHO / DELAY</button>
-        <button class="pad-tile" id="fxWobbleBtn" onclick="toggleFxType('wobble')">FILTER LFO</button>
-      </div>
-      <div class="eq-row">
-        <span class="eq-label" style="width:52px;">MIX</span>
-        <div class="h-slider" id="fxMixSlider" data-min="0" data-max="1" data-val="0.35">
-          <div class="h-track-line"></div>
-          <div class="h-fill"></div>
-          <div class="h-thumb"></div>
+            <div class="space-y-4 text-sm">
+                <!-- Gemini API Key -->
+                <div>
+                    <label class="block font-bold text-cyan-300 mb-1">مفتاح Gemini API (اختياري للاستضافة الخارجية)</label>
+                    <input id="settingApiKey" type="password" placeholder="AIzaSy... (اتركه فارغاً لو شغال جوه المنصة)" 
+                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white mono-font text-xs">
+                    <p class="text-[11px] text-slate-400 mt-1">لو رفعت الملف على GitHub Pages، حط مفتاح Gemini المجاني من Google AI Studio علشان سلوم يرد بذكاء اصطناعي كامل.</p>
+                </div>
+
+                <!-- MacroDroid / Tasker Webhook -->
+                <div>
+                    <label class="block font-bold text-purple-300 mb-1">رابط ربط أندرويد (MacroDroid / Tasker Webhook)</label>
+                    <input id="settingWebhookUrl" type="url" placeholder="https://trigger.macrodroid.com/YOUR_ID/saloum" 
+                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white mono-font text-xs">
+                    <p class="text-[11px] text-slate-400 mt-1">أي أمر زي "افتح النور" أو "شغل أنغامي" هيبعت Request فوراً للرابط ده مع باراميتر <code class="text-cyan-300">?action=PLAY_ANGHAMI</code> علشان التابلت ينفذه في الخلفية!</p>
+                </div>
+
+                <!-- Voice Pitch & Speed -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">سرعة صوت سلوم: <span id="rateVal">1.05</span></label>
+                        <input id="settingRate" type="range" min="0.7" max="1.4" step="0.05" value="1.05" 
+                            oninput="document.getElementById('rateVal').innerText = this.value" class="w-full accent-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">نبرة الصوت: <span id="pitchVal">1.0</span></label>
+                        <input id="settingPitch" type="range" min="0.7" max="1.3" step="0.05" value="1.0" 
+                            oninput="document.getElementById('pitchVal').innerText = this.value" class="w-full accent-purple-400">
+                    </div>
+                </div>
+
+                <!-- Quick Tablet Setup Guide -->
+                <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 text-xs space-y-1.5 text-slate-300">
+                    <div class="font-bold text-amber-400"><i class="fa-solid fa-tablet-screen-button"></i> خطوات تثبيت سلوم كجهاز منزلي على التابلت:</div>
+                    <p>1. افتح الصفحة من متصفح <b>Chrome</b> على التابلت ودوس <b>Add to Home screen</b>.</p>
+                    <p>2. فعل زر <b>"النداء التلقائي"</b> فوق علشان سلوم يسمعك أول ما تقول <b>"يا سلوم"</b>.</p>
+                    <p>3. من إعدادات التابلت فعل <b>Stay Awake</b> أثناء الشحن علشان الشاشة متطفيش.</p>
+                </div>
+            </div>
+
+            <div class="mt-5 flex justify-end gap-2">
+                <button onclick="closeSettings()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">إلغاء</button>
+                <button onclick="saveSettings()" class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs">حفظ الإعدادات</button>
+            </div>
         </div>
-      </div>
     </div>
-  </div>
 
-  <!-- Search Modal (Local + Audius) -->
-  <div class="drawer-backdrop" id="searchModal" onclick="closeOnBackdrop(event, 'searchModal')">
-    <div class="drawer-card">
-      <div class="drawer-head">
-        <span class="drawer-title" id="searchModalTitle">بحث الأغاني (المكتبة + Audius)</span>
-        <button class="close-btn" onclick="closeModal('searchModal')">✕</button>
-      </div>
-      <div class="search-row">
-        <input type="text" class="search-input" id="searchInput" placeholder="اكتب اسم أغنية أو فنان أو نوع موسيقى... (House, Techno, Bass)" oninput="filterLocalSearch()" onkeydown="if(event.key==='Enter') runFullSearch()" />
-        <button class="mini-btn" style="height:34px;" onclick="filterLocalSearch()" id="btnLocalFilter">محلي</button>
-        <button class="mini-btn active" style="height:34px;" onclick="runFullSearch()" id="btnAudiusSearch">بحث Audius</button>
-      </div>
-      <div id="searchResultsList"></div>
-    </div>
-  </div>
+    <!-- Toast Notification -->
+    <div id="toastMsg" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-cyan-500 text-slate-950 font-bold text-xs shadow-2xl transition"></div>
 
-  <!-- Library & Local Files Modal -->
-  <div class="drawer-backdrop" id="libraryModal" onclick="closeOnBackdrop(event, 'libraryModal')">
-    <div class="drawer-card">
-      <div class="drawer-head">
-        <span class="drawer-title" id="libraryModalTitle">مكتبة الأغاني والملفات الصوتية</span>
-        <button class="close-btn" onclick="closeModal('libraryModal')">✕</button>
-      </div>
-      <div style="margin-bottom:10px; display:flex; gap:8px; flex-wrap:wrap;">
-        <label class="mini-btn" style="height:32px; padding:0 12px;">
-          📂 <span id="txtPickFiles">اختيار ملفات صوتية من الجهاز (MP3 / WAV)</span>
-          <input type="file" id="audioFileInput" accept="audio/*" multiple style="display:none;" onchange="handleLocalFiles(event)" />
-        </label>
-        <button class="mini-btn" style="height:32px;" onclick="openSearchModal()">🔎 <span id="txtGoSearch">بحث سريع</span></button>
-      </div>
-      <div id="libraryList"></div>
-    </div>
-  </div>
-
-  <!-- Settings Modal -->
-  <div class="drawer-backdrop" id="settingsModal" onclick="closeOnBackdrop(event, 'settingsModal')">
-    <div class="drawer-card">
-      <div class="drawer-head">
-        <span class="drawer-title" id="settingsModalTitle">إعدادات الاستوديو (Settings)</span>
-        <button class="close-btn" onclick="closeModal('settingsModal')">✕</button>
-      </div>
-
-      <div class="setting-row">
-        <span id="lblAutoFadeSec">مدة انتقال Auto-DJ (ثواني)</span>
-        <select class="setting-select" id="setAutoFadeSec" onchange="updateSettingsFromUI()">
-          <option value="3">3s</option>
-          <option value="5" selected>5s</option>
-          <option value="8">8s</option>
-          <option value="12">12s</option>
-        </select>
-      </div>
-
-      <div class="setting-row">
-        <span id="lblAutoSync">مزامنة تلقائية عند التحميل / Auto-DJ</span>
-        <select class="setting-select" id="setAutoSync" onchange="updateSettingsFromUI()">
-          <option value="1" selected>ON</option>
-          <option value="0">OFF</option>
-        </select>
-      </div>
-
-      <div class="setting-row">
-        <span id="lblBpmStep">خطوة تعديل الـ BPM</span>
-        <select class="setting-select" id="setBpmStep" onchange="updateSettingsFromUI()">
-          <option value="0.1">0.1 BPM</option>
-          <option value="0.5" selected>0.5 BPM</option>
-          <option value="1.0">1.0 BPM</option>
-        </select>
-      </div>
-
-      <div class="setting-row">
-        <span id="lblStorageInfo">حفظ البيانات تلقائياً في LocalStorage</span>
-        <button class="mini-btn" onclick="resetLocalStorage()">🗑 <span id="btnResetStorage">إعادة ضبط الكل</span></button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    /* ============================================================
-       1. STATE, SETTINGS & LOCALSTORAGE PERSISTENCE
-       ============================================================ */
-    const STORAGE_KEY = 'club_deck_pro_v1_state';
-
-    const defaultTracks = [
-      { title: 'Club Groove A (128 BPM)', artist: 'Built-in Synth', bpm: 128, key: '4A', synthMode: 'synth' },
-      { title: 'Underground Tech B (128 BPM)', artist: 'Built-in Bass', bpm: 128, key: '2A', synthMode: 'tech' },
-      { title: 'Deep Midnight Pulse (124 BPM)', artist: 'Built-in Deep', bpm: 124, key: '8A', synthMode: 'deep' },
-      { title: 'Cairo Sunset House (122 BPM)', artist: 'Built-in Groove', bpm: 122, key: '6A', synthMode: 'synth' }
-    ];
-
-    const state = {
-      lang: 'ar',
-      activePadDeck: 'A',
-      activeFxDeck: 'A',
-      crossfader: 0, // -1 (A) to +1 (B)
-      filterVal: 0,  // -1 (LPF) to +1 (HPF)
-      filterActive: true,
-      autoDj: false,
-      autoDjTargetDeck: 'B',
-      autoDjProgress: 0,
-      autoDjTimer: 0,
-      settings: {
-        autoFadeSec: 5,
-        autoSync: true,
-        bpmStep: 0.5
-      },
-      savedTracks: [...defaultTracks],
-      recording: false,
-      mediaRecorder: null,
-      recordedChunks: [],
-      decks: {
-        A: createDeckState('A', 128.0, '4A', 'Club Groove A', 'Built-in Beat', 'synth'),
-        B: createDeckState('B', 128.0, '2A', 'Underground Tech B', 'Built-in Bass', 'tech')
-      }
-    };
-
-    function createDeckState(id, bpm, key, title, artist, synthMode) {
-      return {
-        id,
-        title,
-        artist,
-        bpm,
-        baseBpm: bpm,
-        key,
-        playing: false,
-        slip: false,
-        cueTime: 0,
-        position: 0,
-        duration: 60,
-        volume: 0.85,
-        trim: 0,
-        eq: { hi: 0, mid: 0, low: 0 },
-        fx: { delay: false, wobble: false, mix: 0.35 },
-        loopBeats: 0,
-        hotCues: [null, null, null, null, null, null, null, null],
-        peaks: generateSyntheticPeaks(480, synthMode),
-        audioBuffer: null,
-        sourceNode: null,
-        gainNode: null,
-        trimNode: null,
-        eqHiNode: null,
-        eqMidNode: null,
-        eqLowNode: null,
-        filterNode: null,
-        delayNode: null,
-        delayGain: null,
-        lfoNode: null,
-        lfoGain: null,
-        synthMode,
-        lastStepTime: 0,
-        stepIndex: 0
-      };
-    }
-
-    function generateSyntheticPeaks(count, mode) {
-      const arr = [];
-      for (let i = 0; i < count; i++) {
-        const beatPhase = (i % 24) / 24;
-        const kick = beatPhase < 0.18 ? 0.92 : 0.25;
-        const env = 0.55 + 0.4 * Math.sin(i * (mode === 'synth' ? 0.09 : 0.14));
-        const low = Math.min(1, kick * env * (0.75 + 0.25 * Math.random()));
-        const high = Math.min(1, (mode === 'synth' ? 0.65 : 0.45) * (0.4 + 0.6 * Math.random()));
-        arr.push({ low, high });
-      }
-      return arr;
-    }
-
-    function saveToLocalStorage() {
-      try {
-        const payload = {
-          lang: state.lang,
-          crossfader: state.crossfader,
-          filterVal: state.filterVal,
-          filterActive: state.filterActive,
-          settings: state.settings,
-          savedTracks: state.savedTracks
-            .filter(t => !t.audioBuffer)
-            .slice(0, 25),
-          decks: {
-            A: serializeDeck(state.decks.A),
-            B: serializeDeck(state.decks.B)
-          }
+    <!-- ==================== JAVASCRIPT ENGINE ==================== -->
+    <script>
+        // --- 1. STATE & CONFIGURATION ---
+        const DEFAULT_ENV_API_KEY = ""; // Runtime key provided automatically in environment if empty
+        let config = {
+            apiKey: localStorage.getItem('saloum_api_key') || '',
+            webhookUrl: localStorage.getItem('saloum_webhook_url') || '',
+            voiceRate: parseFloat(localStorage.getItem('saloum_voice_rate')) || 1.05,
+            voicePitch: parseFloat(localStorage.getItem('saloum_voice_pitch')) || 1.0
         };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      } catch (_) {}
-    }
 
-    function serializeDeck(d) {
-      return {
-        title: d.title,
-        artist: d.artist,
-        bpm: d.bpm,
-        baseBpm: d.baseBpm,
-        key: d.key,
-        volume: d.volume,
-        trim: d.trim,
-        eq: d.eq,
-        fx: d.fx,
-        loopBeats: d.loopBeats,
-        hotCues: d.hotCues,
-        cueTime: d.cueTime,
-        synthMode: d.synthMode
-      };
-    }
-
-    function loadFromLocalStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const data = JSON.parse(raw);
-        if (data.lang) state.lang = data.lang;
-        if (typeof data.crossfader === 'number') state.crossfader = data.crossfader;
-        if (typeof data.filterVal === 'number') state.filterVal = data.filterVal;
-        if (typeof data.filterActive === 'boolean') state.filterActive = data.filterActive;
-        if (data.settings) state.settings = { ...state.settings, ...data.settings };
-        if (Array.isArray(data.savedTracks) && data.savedTracks.length) {
-          state.savedTracks = data.savedTracks;
-        }
-        ['A', 'B'].forEach((id) => {
-          const sd = data.decks?.[id];
-          if (!sd) return;
-          const d = state.decks[id];
-          d.title = sd.title || d.title;
-          d.artist = sd.artist || d.artist;
-          d.bpm = sd.bpm || d.bpm;
-          d.baseBpm = sd.baseBpm || d.baseBpm;
-          d.key = sd.key || d.key;
-          d.volume = typeof sd.volume === 'number' ? sd.volume : d.volume;
-          d.trim = typeof sd.trim === 'number' ? sd.trim : d.trim;
-          if (sd.eq) d.eq = { ...d.eq, ...sd.eq };
-          if (sd.fx) d.fx = { ...d.fx, ...sd.fx };
-          d.loopBeats = sd.loopBeats || 0;
-          if (Array.isArray(sd.hotCues)) d.hotCues = sd.hotCues;
-          d.cueTime = sd.cueTime || 0;
-          d.synthMode = sd.synthMode || d.synthMode;
-          d.peaks = generateSyntheticPeaks(480, d.synthMode);
-        });
-      } catch (_) {}
-    }
-
-    function resetLocalStorage() {
-      localStorage.removeItem(STORAGE_KEY);
-      location.reload();
-    }
-
-    function stepBpm() {
-      return parseFloat(state.settings.bpmStep) || 0.5;
-    }
-
-    /* ============================================================
-       2. WEB AUDIO ENGINE (REAL AUDIO + SYNTH + FX + RECORDER)
-       ============================================================ */
-    let audioCtx = null;
-    let masterGain = null;
-    let masterDest = null;
-    let masterAnalyser = null;
-
-    function ensureAudioContext() {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new Ctx();
-        masterGain = audioCtx.createGain();
-        masterGain.gain.value = 0.9;
-
-        masterAnalyser = audioCtx.createAnalyser();
-        masterAnalyser.fftSize = 256;
-
-        masterDest = audioCtx.createMediaStreamDestination();
-
-        masterGain.connect(masterAnalyser);
-        masterAnalyser.connect(audioCtx.destination);
-        masterGain.connect(masterDest);
-
-        initDeckAudioNodes('A');
-        initDeckAudioNodes('B');
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-    }
-
-    function initDeckAudioNodes(id) {
-      const d = state.decks[id];
-      d.trimNode = audioCtx.createGain();
-      d.eqLowNode = audioCtx.createBiquadFilter();
-      d.eqLowNode.type = 'lowshelf';
-      d.eqLowNode.frequency.value = 220;
-
-      d.eqMidNode = audioCtx.createBiquadFilter();
-      d.eqMidNode.type = 'peaking';
-      d.eqMidNode.frequency.value = 1000;
-      d.eqMidNode.Q.value = 1.0;
-
-      d.eqHiNode = audioCtx.createBiquadFilter();
-      d.eqHiNode.type = 'highshelf';
-      d.eqHiNode.frequency.value = 3600;
-
-      d.filterNode = audioCtx.createBiquadFilter();
-      d.filterNode.type = 'allpass';
-      d.filterNode.frequency.value = 1200;
-
-      d.delayNode = audioCtx.createDelay(2.0);
-      d.delayNode.delayTime.value = 0.375;
-      d.delayGain = audioCtx.createGain();
-      d.delayGain.gain.value = 0;
-
-      d.lfoNode = audioCtx.createOscillator();
-      d.lfoNode.type = 'sine';
-      d.lfoNode.frequency.value = 3.5;
-      d.lfoGain = audioCtx.createGain();
-      d.lfoGain.gain.value = 0;
-      d.lfoNode.connect(d.lfoGain);
-      d.lfoGain.connect(d.filterNode.frequency);
-      d.lfoNode.start();
-
-      d.gainNode = audioCtx.createGain();
-
-      d.trimNode.connect(d.eqLowNode);
-      d.eqLowNode.connect(d.eqMidNode);
-      d.eqMidNode.connect(d.eqHiNode);
-      d.eqHiNode.connect(d.filterNode);
-      d.filterNode.connect(d.gainNode);
-
-      d.filterNode.connect(d.delayNode);
-      d.delayNode.connect(d.delayGain);
-      d.delayGain.connect(d.gainNode);
-
-      d.gainNode.connect(masterGain);
-      updateDeckMixRouting();
-    }
-
-    function updateDeckMixRouting() {
-      if (!audioCtx) return;
-      ['A', 'B'].forEach((id) => {
-        const d = state.decks[id];
-        const xf = state.crossfader; // -1..1
-        let xGain = 1;
-        if (id === 'A' && xf > 0) xGain = Math.cos(xf * Math.PI * 0.5);
-        if (id === 'B' && xf < 0) xGain = Math.cos(Math.abs(xf) * Math.PI * 0.5);
-
-        d.trimNode.gain.setTargetAtTime(Math.pow(10, d.trim / 20), audioCtx.currentTime, 0.02);
-        d.eqLowNode.gain.setTargetAtTime(d.eq.low, audioCtx.currentTime, 0.02);
-        d.eqMidNode.gain.setTargetAtTime(d.eq.mid, audioCtx.currentTime, 0.02);
-        d.eqHiNode.gain.setTargetAtTime(d.eq.hi, audioCtx.currentTime, 0.02);
-
-        if (!state.filterActive || Math.abs(state.filterVal) < 0.03) {
-          d.filterNode.type = 'allpass';
-          d.filterNode.frequency.setTargetAtTime(1200, audioCtx.currentTime, 0.03);
-        } else if (state.filterVal < 0) {
-          d.filterNode.type = 'lowpass';
-          const freq = 220 * Math.pow(45, 1 + state.filterVal);
-          d.filterNode.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.03);
-        } else {
-          d.filterNode.type = 'highpass';
-          const freq = 80 * Math.pow(35, state.filterVal);
-          d.filterNode.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.03);
-        }
-
-        d.delayGain.gain.setTargetAtTime(d.fx.delay ? d.fx.mix : 0, audioCtx.currentTime, 0.03);
-        d.lfoGain.gain.setTargetAtTime(d.fx.wobble ? 900 * d.fx.mix : 0, audioCtx.currentTime, 0.03);
-
-        d.gainNode.gain.setTargetAtTime(d.volume * xGain, audioCtx.currentTime, 0.02);
-      });
-    }
-
-    function startAudioSourceForDeck(id) {
-      const d = state.decks[id];
-      stopAudioSourceForDeck(id);
-      if (d.audioBuffer) {
-        const src = audioCtx.createBufferSource();
-        src.buffer = d.audioBuffer;
-        src.loop = true;
-        src.playbackRate.value = d.bpm / d.baseBpm;
-        src.connect(d.trimNode);
-        const startOffset = ((d.position % d.duration) + d.duration) % d.duration;
-        src.start(0, startOffset);
-        d.sourceNode = src;
-      }
-    }
-
-    function stopAudioSourceForDeck(id) {
-      const d = state.decks[id];
-      if (d.sourceNode) {
-        try { d.sourceNode.stop(); } catch (_) {}
-        try { d.sourceNode.disconnect(); } catch (_) {}
-        d.sourceNode = null;
-      }
-    }
-
-    function triggerSynthStep(d, step) {
-      if (!audioCtx || d.audioBuffer) return;
-      const now = audioCtx.currentTime;
-      const isKick = step % 4 === 0;
-      const isHat = step % 2 === 1;
-      const isBass = step % 2 === 0;
-
-      if (isKick) {
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(135, now);
-        osc.frequency.exponentialRampToValueAtTime(42, now + 0.13);
-        g.gain.setValueAtTime(0.65, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-        osc.connect(g);
-        g.connect(d.trimNode);
-        osc.start(now);
-        osc.stop(now + 0.16);
-      }
-
-      if (isBass) {
-        const notes = d.id === 'A' ? [110, 110, 130.81, 146.83] : [82.41, 82.41, 98, 110];
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = d.synthMode === 'synth' ? 'sawtooth' : 'triangle';
-        osc.frequency.setValueAtTime(notes[(step / 2) % notes.length], now);
-        g.gain.setValueAtTime(0.18, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-        osc.connect(g);
-        g.connect(d.trimNode);
-        osc.start(now);
-        osc.stop(now + 0.19);
-      }
-
-      if (isHat) {
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(7200, now);
-        g.gain.setValueAtTime(0.04, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-        osc.connect(g);
-        g.connect(d.trimNode);
-        osc.start(now);
-        osc.stop(now + 0.05);
-      }
-    }
-
-    /* ============================================================
-       3. TRANSPORT, CUE, SYNC, AUTO-DJ & LOOPS
-       ============================================================ */
-    function togglePlay(id, forceState = null) {
-      ensureAudioContext();
-      const d = state.decks[id];
-      const nextPlaying = forceState !== null ? forceState : !d.playing;
-      if (d.playing === nextPlaying) return;
-      d.playing = nextPlaying;
-      if (d.playing) {
-        d.lastStepTime = performance.now();
-        startAudioSourceForDeck(id);
-      } else {
-        stopAudioSourceForDeck(id);
-      }
-      renderTransportUI();
-    }
-
-    function triggerCue(id) {
-      ensureAudioContext();
-      const d = state.decks[id];
-      if (!d.playing) {
-        d.position = d.cueTime;
-      } else {
-        d.cueTime = d.position;
-        saveToLocalStorage();
-      }
-    }
-
-    function syncDeck(targetId) {
-      const otherId = targetId === 'A' ? 'B' : 'A';
-      const target = state.decks[targetId];
-      const other = state.decks[otherId];
-      target.bpm = other.bpm;
-      if (target.sourceNode) {
-        target.sourceNode.playbackRate.value = target.bpm / target.baseBpm;
-      }
-      document.getElementById('syncBtn' + targetId).classList.add('synced');
-      setTimeout(() => {
-        document.getElementById('syncBtn' + targetId).classList.remove('synced');
-      }, 600);
-      renderDeckStats(targetId);
-      saveToLocalStorage();
-    }
-
-    function nudgeBpm(id, delta) {
-      const d = state.decks[id];
-      d.bpm = delta === 0 ? d.baseBpm : Math.max(70, Math.min(180, +(d.bpm + delta).toFixed(1)));
-      if (d.sourceNode) {
-        d.sourceNode.playbackRate.value = d.bpm / d.baseBpm;
-      }
-      renderDeckStats(id);
-      saveToLocalStorage();
-    }
-
-    function toggleSlip(id) {
-      const d = state.decks[id];
-      d.slip = !d.slip;
-      document.getElementById('slipBtn' + id).classList.toggle('active', d.slip);
-    }
-
-    function toggleAutoDj() {
-      ensureAudioContext();
-      state.autoDj = !state.autoDj;
-      state.autoDjProgress = 0;
-      document.getElementById('btnAutoDj').classList.toggle('auto-active', state.autoDj);
-      if (state.autoDj) {
-        const currentActive = state.crossfader <= 0 ? 'A' : 'B';
-        state.autoDjTargetDeck = currentActive === 'A' ? 'B' : 'A';
-        if (!state.decks[currentActive].playing) {
-          togglePlay(currentActive, true);
-        }
-      }
-    }
-
-    function stepAutoDj(dt) {
-      if (!state.autoDj) return;
-      state.autoDjTimer += dt;
-      // Trigger crossfade transition every 12s or when approaching end of track
-      const fadeSec = Math.max(2, Number(state.settings.autoFadeSec) || 5);
-      const fromId = state.autoDjTargetDeck === 'B' ? 'A' : 'B';
-      const toId = state.autoDjTargetDeck;
-
-      if (state.autoDjTimer >= 10 && state.autoDjProgress === 0) {
-        if (state.settings.autoSync) {
-          state.decks[toId].bpm = state.decks[fromId].bpm;
-          renderDeckStats(toId);
-        }
-        if (!state.decks[toId].playing) {
-          togglePlay(toId, true);
-        }
-        state.autoDjProgress = 0.001;
-      }
-
-      if (state.autoDjProgress > 0) {
-        state.autoDjProgress = Math.min(1, state.autoDjProgress + dt / fadeSec);
-        const startXf = fromId === 'A' ? -1 : 1;
-        const endXf = toId === 'A' ? -1 : 1;
-        state.crossfader = startXf + (endXf - startXf) * state.autoDjProgress;
-        setCrossfaderVisual(state.crossfader);
-        updateDeckMixRouting();
-
-        if (state.autoDjProgress >= 1) {
-          state.autoDjProgress = 0;
-          state.autoDjTimer = 0;
-          state.autoDjTargetDeck = toId === 'A' ? 'B' : 'A';
-        }
-      }
-    }
-
-    function resetEq(id) {
-      const d = state.decks[id];
-      d.eq = { hi: 0, mid: 0, low: 0 };
-      d.trim = 0;
-      setSliderValue('eqHi' + id, 0);
-      setSliderValue('eqMid' + id, 0);
-      setSliderValue('eqLow' + id, 0);
-      setKnobValue('trimKnob' + id, 0);
-      updateDeckMixRouting();
-      saveToLocalStorage();
-    }
-
-    function toggleFilterActive() {
-      state.filterActive = !state.filterActive;
-      document.getElementById('filterOnBtn').classList.toggle('active', state.filterActive);
-      updateDeckMixRouting();
-      saveToLocalStorage();
-    }
-
-    function toggleEqPanel(id) {
-      document.getElementById('eqToggle' + id).classList.toggle('active');
-    }
-
-    /* ============================================================
-       4. PADS, FX, SEARCH, LIBRARY, SETTINGS & RECORDING
-       ============================================================ */
-    function openPads(id) {
-      state.activePadDeck = id;
-      const d = state.decks[id];
-      document.getElementById('padsModalTitle').textContent = `HOT CUES & LOOPS — DECK ${id}`;
-      const grid = document.getElementById('hotCuesGrid');
-      grid.innerHTML = '';
-      for (let i = 0; i < 8; i++) {
-        const btn = document.createElement('button');
-        btn.className = 'pad-tile' + (d.hotCues[i] !== null ? ' set' : '');
-        btn.innerHTML = `<span>PAD ${i + 1}</span><small>${d.hotCues[i] !== null ? d.hotCues[i].toFixed(1) + 's' : 'SET CUE'}</small>`;
-        btn.onclick = () => {
-          if (d.hotCues[i] === null) {
-            d.hotCues[i] = d.position;
-          } else {
-            d.position = d.hotCues[i];
-            if (d.playing) startAudioSourceForDeck(id);
-          }
-          saveToLocalStorage();
-          openPads(id);
-        };
-        grid.appendChild(btn);
-      }
-
-      const loopRow = document.getElementById('loopRow');
-      loopRow.innerHTML = '';
-      [0, 0.25, 0.5, 1, 2, 4].forEach((b) => {
-        const chip = document.createElement('button');
-        chip.className = 'loop-chip' + (d.loopBeats === b ? ' active' : '');
-        chip.textContent = b === 0 ? 'OFF' : `${b} Bar`;
-        chip.onclick = () => {
-          d.loopBeats = b;
-          saveToLocalStorage();
-          openPads(id);
-        };
-        loopRow.appendChild(chip);
-      });
-
-      openModal('padsModal');
-    }
-
-    function openFx(id) {
-      state.activeFxDeck = id;
-      const d = state.decks[id];
-      document.getElementById('fxModalTitle').textContent = `LIVE FX — DECK ${id}`;
-      document.getElementById('fxDelayBtn').classList.toggle('set', d.fx.delay);
-      document.getElementById('fxWobbleBtn').classList.toggle('set', d.fx.wobble);
-      setSliderValue('fxMixSlider', d.fx.mix);
-      openModal('fxModal');
-    }
-
-    function toggleFxType(type) {
-      const d = state.decks[state.activeFxDeck];
-      d.fx[type] = !d.fx[type];
-      updateDeckMixRouting();
-      saveToLocalStorage();
-      openFx(state.activeFxDeck);
-    }
-
-    function openSearchModal() {
-      filterLocalSearch();
-      openModal('searchModal');
-    }
-
-    function filterLocalSearch() {
-      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-      const matches = state.savedTracks.filter(t =>
-        !q || t.title.toLowerCase().includes(q) || (t.artist || '').toLowerCase().includes(q)
-      );
-      renderTrackRows('searchResultsList', matches.map((t, idx) => ({
-        title: t.title,
-        artist: `${t.artist || 'Library'} • ${t.bpm || 128} BPM`,
-        onLoadA: () => loadSavedTrackToDeck(t, 'A', 'searchModal'),
-        onLoadB: () => loadSavedTrackToDeck(t, 'B', 'searchModal')
-      })), q ? 'لا توجد نتائج محلية مطابقة، اضغط "بحث Audius" للبحث أونلاين.' : null);
-    }
-
-    async function runFullSearch() {
-      const rawQ = document.getElementById('searchInput').value.trim() || 'house';
-      const q = encodeURIComponent(rawQ);
-      const box = document.getElementById('searchResultsList');
-      box.innerHTML = '<div style="font-size:12px; color:var(--text-secondary);">جاري البحث في Audius...</div>';
-      try {
-        const res = await fetch(`https://discoveryprovider.audius.co/v1/tracks/search?query=${q}&app_name=ClubDeckPro`);
-        const json = await res.json();
-        const tracks = (json.data || []).slice(0, 10);
-        if (!tracks.length) {
-          box.innerHTML = '<div style="font-size:12px; color:var(--text-secondary);">لم يتم العثور على نتائج.</div>';
-          return;
-        }
-        renderTrackRows('searchResultsList', tracks.map((t) => {
-          const streamUrl = `https://discoveryprovider.audius.co/v1/tracks/${t.id}/stream?app_name=ClubDeckPro`;
-          const artistName = t.user?.name || 'Audius';
-          return {
-            title: t.title,
-            artist: artistName,
-            onLoadA: () => {
-              addToSavedHistory({ title: t.title, artist: artistName, bpm: 128, key: '5A', synthMode: 'synth' });
-              loadUrlToDeck(streamUrl, t.title, artistName, 'A', 'searchModal');
+        let appState = {
+            mode: 'idle', // idle | listening | thinking | speaking
+            continuousWakeWord: false,
+            awaitingCommandAfterWake: false,
+            devices: {
+                light: false,
+                ac: false,
+                cinema: false
             },
-            onLoadB: () => {
-              addToSavedHistory({ title: t.title, artist: artistName, bpm: 128, key: '3A', synthMode: 'tech' });
-              loadUrlToDeck(streamUrl, t.title, artistName, 'B', 'searchModal');
-            }
-          };
-        }));
-      } catch (e) {
-        box.innerHTML = '<div style="font-size:12px; color:#fca5a5;">تعذر الاتصال بـ Audius حالياً.</div>';
-      }
-    }
-
-    function addToSavedHistory(trackObj) {
-      const exists = state.savedTracks.some(x => x.title === trackObj.title);
-      if (!exists) {
-        state.savedTracks.unshift(trackObj);
-        saveToLocalStorage();
-      }
-    }
-
-    function renderTrackRows(containerId, items, emptyMsg = null) {
-      const box = document.getElementById(containerId);
-      box.innerHTML = '';
-      if (!items.length) {
-        box.innerHTML = `<div style="font-size:12px; color:var(--text-secondary);">${emptyMsg || 'لا توجد أغاني.'}</div>`;
-        return;
-      }
-      items.forEach((item, i) => {
-        const row = document.createElement('div');
-        row.className = 'library-item';
-        const info = document.createElement('div');
-        info.innerHTML = `<strong>${item.title}</strong><div style="font-size:10px; color:var(--text-secondary);">${item.artist}</div>`;
-        const pair = document.createElement('div');
-        pair.className = 'load-pair';
-        const bA = document.createElement('button');
-        bA.className = 'mini-btn active';
-        bA.textContent = 'Deck A';
-        bA.onclick = item.onLoadA;
-        const bB = document.createElement('button');
-        bB.className = 'mini-btn active';
-        bB.textContent = 'Deck B';
-        bB.onclick = item.onLoadB;
-        pair.appendChild(bA);
-        pair.appendChild(bB);
-        row.appendChild(info);
-        row.appendChild(pair);
-        box.appendChild(row);
-      });
-    }
-
-    function renderLibrary() {
-      renderTrackRows('libraryList', state.savedTracks.map((tr) => ({
-        title: tr.title,
-        artist: `${tr.artist || 'Track'} • ${tr.bpm || 128} BPM • ${tr.key || '4A'}`,
-        onLoadA: () => loadSavedTrackToDeck(tr, 'A', 'libraryModal'),
-        onLoadB: () => loadSavedTrackToDeck(tr, 'B', 'libraryModal')
-      })));
-    }
-
-    function loadSavedTrackToDeck(tr, id, modalIdToClose = null) {
-      ensureAudioContext();
-      const d = state.decks[id];
-      stopAudioSourceForDeck(id);
-      d.title = tr.title;
-      d.artist = tr.artist || 'Track';
-      d.bpm = tr.bpm || 128;
-      d.baseBpm = tr.bpm || 128;
-      d.key = tr.key || '4A';
-      d.synthMode = tr.synthMode || 'synth';
-      d.position = 0;
-
-      if (tr.audioBuffer) {
-        d.audioBuffer = tr.audioBuffer;
-        d.duration = tr.duration || tr.audioBuffer.duration || 60;
-        d.peaks = tr.peaks || generateSyntheticPeaks(480, d.synthMode);
-      } else {
-        d.audioBuffer = null;
-        d.duration = 60;
-        d.peaks = generateSyntheticPeaks(480, d.synthMode);
-      }
-
-      if (d.playing) startAudioSourceForDeck(id);
-      renderDeckStats(id);
-      saveToLocalStorage();
-      if (modalIdToClose) closeModal(modalIdToClose);
-    }
-
-    async function handleLocalFiles(ev) {
-      ensureAudioContext();
-      const files = Array.from(ev.target.files || []);
-      for (const file of files) {
-        const arrBuf = await file.arrayBuffer();
-        const decoded = await audioCtx.decodeAudioData(arrBuf);
-        const peaks = extractPeaksFromBuffer(decoded, 480);
-        state.savedTracks.unshift({
-          title: file.name.replace(/\.[^/.]+$/, ''),
-          artist: 'Local File',
-          bpm: 128,
-          key: '5A',
-          audioBuffer: decoded,
-          duration: decoded.duration,
-          peaks
-        });
-      }
-      renderLibrary();
-    }
-
-    function extractPeaksFromBuffer(buf, count) {
-      const ch = buf.getChannelData(0);
-      const step = Math.max(1, Math.floor(ch.length / count));
-      const res = [];
-      for (let i = 0; i < count; i++) {
-        let max = 0;
-        for (let j = 0; j < step; j++) {
-          const v = Math.abs(ch[i * step + j] || 0);
-          if (v > max) max = v;
-        }
-        res.push({ low: Math.min(1, max * 1.15), high: Math.min(1, max * 0.85) });
-      }
-      return res;
-    }
-
-    async function loadUrlToDeck(url, title, artist, id, modalIdToClose = null) {
-      ensureAudioContext();
-      const d = state.decks[id];
-      d.title = title;
-      d.artist = artist;
-      renderDeckStats(id);
-      if (modalIdToClose) closeModal(modalIdToClose);
-      try {
-        const resp = await fetch(url);
-        const ab = await resp.arrayBuffer();
-        const decoded = await audioCtx.decodeAudioData(ab);
-        stopAudioSourceForDeck(id);
-        d.audioBuffer = decoded;
-        d.duration = decoded.duration;
-        d.position = 0;
-        d.peaks = extractPeaksFromBuffer(decoded, 480);
-        if (d.playing) startAudioSourceForDeck(id);
-      } catch (_) {}
-    }
-
-    function updateSettingsFromUI() {
-      state.settings.autoFadeSec = Number(document.getElementById('setAutoFadeSec').value) || 5;
-      state.settings.autoSync = document.getElementById('setAutoSync').value === '1';
-      state.settings.bpmStep = parseFloat(document.getElementById('setBpmStep').value) || 0.5;
-      saveToLocalStorage();
-    }
-
-    function syncSettingsUIToState() {
-      document.getElementById('setAutoFadeSec').value = String(state.settings.autoFadeSec);
-      document.getElementById('setAutoSync').value = state.settings.autoSync ? '1' : '0';
-      document.getElementById('setBpmStep').value = String(state.settings.bpmStep);
-    }
-
-    function toggleRecord() {
-      ensureAudioContext();
-      const btn = document.getElementById('btnRec');
-      if (!state.recording) {
-        state.recordedChunks = [];
-        const mr = new MediaRecorder(masterDest.stream);
-        mr.ondataavailable = (e) => { if (e.data.size > 0) state.recordedChunks.push(e.data); };
-        mr.onstop = () => {
-          const blob = new Blob(state.recordedChunks, { type: 'audio/webm' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `club-deck-mix-${Date.now()}.webm`;
-          a.click();
+            musicPlaying: false,
+            musicVolume: 0.45,
+            currentTrack: 'chill',
+            timerInterval: null,
+            timerSecondsLeft: 0
         };
-        mr.start();
-        state.mediaRecorder = mr;
-        state.recording = true;
-        btn.classList.add('recording');
-      } else {
-        state.mediaRecorder.stop();
-        state.recording = false;
-        btn.classList.remove('recording');
-      }
-    }
 
-    /* ============================================================
-       5. TOUCH & POINTER CONTROLS (SLIDERS, KNOBS, SCRUBBING)
-       ============================================================ */
-    function initHorizontalSlider(el, onChange) {
-      const min = parseFloat(el.dataset.min);
-      const max = parseFloat(el.dataset.max);
-      let val = parseFloat(el.dataset.val);
+        // --- 2. CLOCK & ARABIC DATE ---
+        function updateClock() {
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const ampm = hours >= 12 ? 'م' : 'ص';
+            hours = hours % 12 || 12;
+            document.getElementById('liveClock').textContent = `${String(hours).padStart(2, '0')}:${minutes}`;
+            document.getElementById('liveAmPm').textContent = ampm;
 
-      function updateVisual(v) {
-        val = Math.max(min, Math.min(max, v));
-        el.dataset.val = val;
-        const pct = ((val - min) / (max - min)) * 100;
-        const thumb = el.querySelector('.h-thumb');
-        const fill = el.querySelector('.h-fill');
-        thumb.style.left = `calc(10px + (100% - 20px) * ${pct / 100})`;
-        if (min < 0 && max > 0) {
-          const zeroPct = ((0 - min) / (max - min)) * 100;
-          fill.style.left = `calc(10px + (100% - 20px) * ${Math.min(pct, zeroPct) / 100})`;
-          fill.style.width = `calc((100% - 20px) * ${Math.abs(pct - zeroPct) / 100})`;
-        } else {
-          fill.style.left = '10px';
-          fill.style.width = `calc((100% - 20px) * ${pct / 100})`;
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('liveDate').textContent = now.toLocaleDateString('ar-EG', dateOptions);
         }
-      }
+        setInterval(updateClock, 1000);
+        updateClock();
 
-      function fromClientX(clientX) {
-        const rect = el.getBoundingClientRect();
-        const usableW = Math.max(1, rect.width - 20);
-        const ratio = Math.max(0, Math.min(1, (clientX - rect.left - 10) / usableW));
-        return min + ratio * (max - min);
-      }
+        // --- 3. UI VISUAL STATE CONTROLLER ---
+        function setSaloumState(newState, statusText = '') {
+            appState.mode = newState;
+            const orb = document.getElementById('saloumOrb');
+            const eq = document.getElementById('orbEqualizer');
+            const dot = document.getElementById('stateIndicatorDot');
+            const label = document.getElementById('stateStatusText');
 
-      el.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        el.setPointerCapture(e.pointerId);
-        updateVisual(fromClientX(e.clientX));
-        onChange(val);
-      });
+            orb.classList.remove('state-listening', 'state-thinking', 'state-speaking');
+            eq.classList.remove('eq-active');
 
-      el.addEventListener('pointermove', (e) => {
-        if (!el.hasPointerCapture(e.pointerId)) return;
-        updateVisual(fromClientX(e.clientX));
-        onChange(val);
-      });
-
-      el.addEventListener('dblclick', () => {
-        const center = (min < 0 && max > 0) ? 0 : min;
-        updateVisual(center);
-        onChange(val);
-      });
-
-      el._setVal = (v) => { updateVisual(v); };
-      updateVisual(val);
-    }
-
-    function initVerticalSlider(el, onChange) {
-      const min = parseFloat(el.dataset.min);
-      const max = parseFloat(el.dataset.max);
-      let val = parseFloat(el.dataset.val);
-
-      function updateVisual(v) {
-        val = Math.max(min, Math.min(max, v));
-        el.dataset.val = val;
-        const ratio = (val - min) / (max - min);
-        const thumb = el.querySelector('.v-thumb');
-        const fill = el.querySelector('.v-fill');
-        thumb.style.top = `calc(100% - 8px - (100% - 16px) * ${ratio})`;
-        fill.style.height = `calc((100% - 16px) * ${ratio})`;
-      }
-
-      function fromClientY(clientY) {
-        const rect = el.getBoundingClientRect();
-        const usableH = Math.max(1, rect.height - 16);
-        const ratio = 1 - Math.max(0, Math.min(1, (clientY - rect.top - 8) / usableH));
-        return min + ratio * (max - min);
-      }
-
-      el.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        el.setPointerCapture(e.pointerId);
-        updateVisual(fromClientY(e.clientY));
-        onChange(val);
-      });
-
-      el.addEventListener('pointermove', (e) => {
-        if (!el.hasPointerCapture(e.pointerId)) return;
-        updateVisual(fromClientY(e.clientY));
-        onChange(val);
-      });
-
-      el.addEventListener('dblclick', () => {
-        const center = (min < 0 && max > 0) ? 0 : max;
-        updateVisual(center);
-        onChange(val);
-      });
-
-      el._setVal = (v) => { updateVisual(v); };
-      updateVisual(val);
-    }
-
-    function setCrossfaderVisual(v) {
-      const el = document.getElementById('crossfader');
-      const clamped = Math.max(-1, Math.min(1, v));
-      const ratio = (clamped + 1) / 2;
-      el.querySelector('.xfade-thumb').style.left = `calc(14px + (100% - 28px) * ${ratio})`;
-    }
-
-    function initCrossfader(el, onChange) {
-      function fromClientX(clientX) {
-        const rect = el.getBoundingClientRect();
-        const usableW = Math.max(1, rect.width - 28);
-        const ratio = Math.max(0, Math.min(1, (clientX - rect.left - 14) / usableW));
-        return ratio * 2 - 1;
-      }
-      el.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        el.setPointerCapture(e.pointerId);
-        state.crossfader = fromClientX(e.clientX);
-        setCrossfaderVisual(state.crossfader);
-        onChange(state.crossfader);
-      });
-      el.addEventListener('pointermove', (e) => {
-        if (!el.hasPointerCapture(e.pointerId)) return;
-        state.crossfader = fromClientX(e.clientX);
-        setCrossfaderVisual(state.crossfader);
-        onChange(state.crossfader);
-      });
-      el.addEventListener('dblclick', () => {
-        state.crossfader = 0;
-        setCrossfaderVisual(0);
-        onChange(0);
-      });
-      setCrossfaderVisual(state.crossfader);
-    }
-
-    function initKnob(el, onChange) {
-      const min = parseFloat(el.dataset.min);
-      const max = parseFloat(el.dataset.max);
-      let val = parseFloat(el.dataset.val);
-      let startY = 0;
-      let startVal = 0;
-
-      function updateVisual(v) {
-        val = Math.max(min, Math.min(max, v));
-        const ratio = (val - min) / (max - min);
-        const deg = -135 + ratio * 270;
-        el.querySelector('.knob-indicator').style.transform = `translateX(-50%) rotate(${deg}deg)`;
-      }
-
-      el.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        el.setPointerCapture(e.pointerId);
-        startY = e.clientY;
-        startVal = val;
-      });
-
-      el.addEventListener('pointermove', (e) => {
-        if (!el.hasPointerCapture(e.pointerId)) return;
-        const dy = startY - e.clientY;
-        updateVisual(startVal + (dy / 60) * (max - min));
-        onChange(val);
-      });
-
-      el.addEventListener('dblclick', () => {
-        updateVisual(0);
-        onChange(0);
-      });
-
-      el._setVal = (v) => { updateVisual(v); };
-      updateVisual(val);
-    }
-
-    function setSliderValue(id, v) {
-      const el = document.getElementById(id);
-      if (el && el._setVal) el._setVal(v);
-    }
-
-    function setKnobValue(id, v) {
-      const el = document.getElementById(id);
-      if (el && el._setVal) el._setVal(v);
-    }
-
-    function bindOverviewScrub(wrapId, deckId) {
-      const wrap = document.getElementById(wrapId);
-      function scrub(clientX) {
-        const rect = wrap.getBoundingClientRect();
-        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
-        const d = state.decks[deckId];
-        d.position = ratio * d.duration;
-        if (d.playing) startAudioSourceForDeck(deckId);
-      }
-      wrap.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        wrap.setPointerCapture(e.pointerId);
-        scrub(e.clientX);
-      });
-      wrap.addEventListener('pointermove', (e) => {
-        if (!wrap.hasPointerCapture(e.pointerId)) return;
-        scrub(e.clientX);
-      });
-    }
-
-    /* ============================================================
-       6. CANVAS RENDERING (WAVEFORMS, BEATGRID, METERS, UI)
-       ============================================================ */
-    function resizeCanvases() {
-      ['overviewCanvasA', 'overviewCanvasB', 'beatgridCanvas'].forEach((id) => {
-        const c = document.getElementById(id);
-        const r = c.parentElement.getBoundingClientRect();
-        const dpr = window.devicePixelRatio || 1;
-        c.width = Math.max(1, Math.floor(r.width * dpr));
-        c.height = Math.max(1, Math.floor(r.height * dpr));
-      });
-    }
-
-    function drawOverview(canvasId, d) {
-      const canvas = document.getElementById(canvasId);
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      const peaks = d.peaks;
-      const barW = w / peaks.length;
-      const midY = h / 2;
-
-      for (let i = 0; i < peaks.length; i++) {
-        const x = i * barW;
-        const p = peaks[i];
-        const lowH = p.low * (h * 0.44);
-        const highH = p.high * (h * 0.34);
-
-        ctx.fillStyle = '#d97706';
-        ctx.fillRect(x, midY - lowH, Math.max(1, barW - 0.5), lowH * 2);
-
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(x, midY - highH, Math.max(1, barW - 0.5), highH * 1.4);
-      }
-
-      const prog = ((d.position % d.duration) + d.duration) % d.duration / d.duration;
-      const px = prog * w;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-      ctx.fillRect(0, 0, px, h);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(px - 1, 0, 2, h);
-    }
-
-    function drawBeatgrid() {
-      const canvas = document.getElementById('beatgridCanvas');
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      const midY = h / 2;
-      const dA = state.decks.A;
-      const dB = state.decks.B;
-
-      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, midY);
-      ctx.lineTo(w, midY);
-      ctx.stroke();
-
-      const ppsA = 140 * (dA.bpm / 128);
-      for (let x = 0; x < w; x += 3) {
-        const t = dA.position + (x - w * 0.5) / ppsA;
-        const idx = Math.abs(Math.floor(t * 8)) % dA.peaks.length;
-        const amp = dA.peaks[idx].low * (h * 0.42);
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(x, midY - amp, 2, amp);
-      }
-
-      const ppsB = 140 * (dB.bpm / 128);
-      for (let x = 0; x < w; x += 3) {
-        const t = dB.position + (x - w * 0.5) / ppsB;
-        const idx = Math.abs(Math.floor(t * 8)) % dB.peaks.length;
-        const amp = dB.peaks[idx].low * (h * 0.42);
-        ctx.fillStyle = '#f59e0b';
-        ctx.fillRect(x, midY, 2, amp);
-      }
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(w * 0.5 - 1, 0, 2, h);
-    }
-
-    function updateMetersAndTime(now) {
-      let maxDt = 0;
-      ['A', 'B'].forEach((id) => {
-        const d = state.decks[id];
-        if (d.playing) {
-          const dt = Math.min(0.1, (now - (d.lastStepTime || now)) / 1000);
-          if (dt > maxDt) maxDt = dt;
-          d.lastStepTime = now;
-          const rate = d.bpm / d.baseBpm;
-          d.position += dt * rate;
-
-          if (d.loopBeats > 0) {
-            const beatSec = 60 / d.bpm;
-            const loopSec = d.loopBeats * 4 * beatSec;
-            if (d.position >= d.cueTime + loopSec) {
-              d.position = d.cueTime;
-              if (d.audioBuffer) startAudioSourceForDeck(id);
+            if (newState === 'listening') {
+                orb.classList.add('state-listening');
+                eq.classList.add('eq-active');
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+                label.textContent = statusText || 'سامعك يا إسلام.. قول أمرك!';
+            } else if (newState === 'thinking') {
+                orb.classList.add('state-thinking');
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-purple-400 animate-pulse';
+                label.textContent = statusText || 'سلوم بيفكر...';
+            } else if (newState === 'speaking') {
+                orb.classList.add('state-speaking');
+                eq.classList.add('eq-active');
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse';
+                label.textContent = statusText || 'سلوم بيرد عليك...';
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400';
+                label.textContent = appState.continuousWakeWord 
+                    ? 'في وضع الاستماع.. قول "يا سلوم"' 
+                    : 'جاهز.. قول "يا سلوم" أو اضغط عليّ';
             }
-          } else if (d.position >= d.duration) {
-            d.position = 0;
-          }
-
-          const sixteenthSec = 60 / d.bpm / 4;
-          const totalSteps = Math.floor(d.position / sixteenthSec);
-          if (totalSteps !== d.stepIndex) {
-            d.stepIndex = totalSteps;
-            triggerSynthStep(d, totalSteps);
-          }
-        } else {
-          d.lastStepTime = now;
         }
 
-        const rem = Math.max(0, Math.ceil(d.duration - d.position));
-        const mm = String(Math.floor(rem / 60)).padStart(2, '0');
-        const ss = String(rem % 60).padStart(2, '0');
-        document.getElementById('time' + id).textContent = `-${mm}:${ss}`;
-
-        const bars = ((d.position * (d.bpm / 60)) / 4).toFixed(1);
-        document.getElementById('bars' + id).textContent = `${bars} Bars`;
-      });
-
-      if (maxDt > 0) stepAutoDj(maxDt);
-
-      let level = 0.08;
-      if (masterAnalyser && (state.decks.A.playing || state.decks.B.playing)) {
-        const data = new Uint8Array(masterAnalyser.frequencyBinCount);
-        masterAnalyser.getByteTimeDomainData(data);
-        let sum = 0;
-        for (let i = 0; i < data.length; i++) {
-          const v = (data[i] - 128) / 128;
-          sum += v * v;
+        function showToast(msg) {
+            const toast = document.getElementById('toastMsg');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3200);
         }
-        level = Math.min(1, Math.sqrt(sum / data.length) * 3.4 + 0.12);
-      }
-      document.getElementById('meterL').style.height = `${Math.round(level * 100)}%`;
-      document.getElementById('meterR').style.height = `${Math.round(Math.min(1, level * 0.94) * 100)}%`;
-    }
 
-    function renderDeckStats(id) {
-      const d = state.decks[id];
-      document.getElementById('title' + id).textContent = d.title;
-      document.getElementById('artist' + id).textContent = d.artist;
-      document.getElementById('bpmVal' + id).textContent = d.bpm.toFixed(1);
-      document.getElementById('keyVal' + id).textContent = d.key;
-      const pct = (((d.bpm - d.baseBpm) / d.baseBpm) * 100).toFixed(1);
-      document.getElementById('pitchPct' + id).textContent = `${pct >= 0 ? '+' : ''}${pct}%`;
-    }
+        // --- 4. WEB AUDIO API: SOUND CHIMES & AMBIENT MUSIC SYNTHESIZER ---
+        let audioCtx = null;
+        let musicInterval = null;
+        let masterGain = null;
 
-    function renderTransportUI() {
-      ['A', 'B'].forEach((id) => {
-        const playing = state.decks[id].playing;
-        document.getElementById('playBtn' + id).classList.toggle('playing', playing);
-        document.getElementById('platter' + id).classList.toggle('spinning', playing);
-      });
-    }
+        function initAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = appState.musicVolume;
+                masterGain.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
 
-    /* ============================================================
-       7. MODALS & BILINGUAL SUPPORT
-       ============================================================ */
-    function openModal(id) {
-      if (id === 'libraryModal') renderLibrary();
-      if (id === 'settingsModal') syncSettingsUIToState();
-      document.getElementById(id).classList.add('open');
-    }
+        // Pleasant Wake/Confirm Chime
+        function playChime(type = 'wake') {
+            try {
+                initAudioContext();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
+                const now = audioCtx.currentTime;
+                if (type === 'wake') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.16); // G5
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.36);
+                } else if (type === 'alarm') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(880, now);
+                    osc.frequency.setValueAtTime(1046.5, now + 0.15);
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                    osc.start(now);
+                    osc.stop(now + 0.62);
+                }
+            } catch (e) {}
+        }
 
-    function closeOnBackdrop(e, id) {
-      if (e.target.id === id) closeModal(id);
-    }
+        // Built-in Ambient Synthesizer (Works offline without external MP3 links)
+        const TRACK_SCALES = {
+            chill: { name: 'مزيكا رايقة للشقة', artist: 'سلوم Lo-Fi Chill', notes: [261.63, 311.13, 392.00, 466.16, 523.25], tempo: 650 },
+            oriental: { name: 'تقاسيم شرقي هادية', artist: 'سلوم مقام حجاز', notes: [293.66, 311.13, 369.99, 392.00, 440.00, 466.16, 587.33], tempo: 520 },
+            focus: { name: 'موجات تركيز عميق', artist: 'سلوم Deep Focus', notes: [220.00, 261.63, 329.63, 392.00, 493.88], tempo: 800 }
+        };
 
-    function applyLanguageUI() {
-      const isAr = state.lang === 'ar';
-      document.documentElement.lang = state.lang;
-      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
-      document.getElementById('txtSearch').textContent = isAr ? 'بحث' : 'Search';
-      document.getElementById('txtLibrary').textContent = isAr ? 'مكتبة' : 'Library';
-      document.getElementById('txtSettings').textContent = isAr ? 'إعدادات' : 'Settings';
-      document.getElementById('txtRotate').textContent = isAr ? 'لف الموبايل بالعرض' : 'Rotate landscape';
-      document.getElementById('txtPickFiles').textContent = isAr ? 'اختيار ملفات صوتية من الجهاز (MP3 / WAV)' : 'Pick Audio Files (MP3 / WAV)';
-      document.getElementById('txtGoSearch').textContent = isAr ? 'بحث سريع' : 'Quick Search';
-      document.getElementById('libraryModalTitle').textContent = isAr ? 'مكتبة الأغاني والملفات الصوتية' : 'Track Library & Local Files';
-      document.getElementById('searchModalTitle').textContent = isAr ? 'بحث الأغاني (المكتبة + Audius)' : 'Track Search (Library + Audius)';
-      document.getElementById('settingsModalTitle').textContent = isAr ? 'إعدادات الاستوديو (Settings)' : 'Studio Settings';
-      document.getElementById('lblAutoFadeSec').textContent = isAr ? 'مدة انتقال Auto-DJ (ثواني)' : 'Auto-DJ Crossfade Duration (sec)';
-      document.getElementById('lblAutoSync').textContent = isAr ? 'مزامنة تلقائية عند Auto-DJ' : 'Auto-Sync on Auto-DJ';
-      document.getElementById('lblBpmStep').textContent = isAr ? 'خطوة تعديل الـ BPM' : 'BPM Nudge Step';
-      document.getElementById('lblStorageInfo').textContent = isAr ? 'حفظ البيانات تلقائياً في LocalStorage' : 'Auto-Save in LocalStorage';
-      document.getElementById('btnResetStorage').textContent = isAr ? 'إعادة ضبط الكل' : 'Reset All';
-    }
+        function playAmbientTrack(trackKey = 'chill') {
+            appState.currentTrack = trackKey;
+            const track = TRACK_SCALES[trackKey] || TRACK_SCALES.chill;
+            document.getElementById('currentTrackTitle').textContent = track.name;
+            document.getElementById('currentTrackArtist').textContent = track.artist;
 
-    function toggleLanguage() {
-      state.lang = state.lang === 'ar' ? 'en' : 'ar';
-      applyLanguageUI();
-      saveToLocalStorage();
-    }
+            stopBuiltInMusic(false);
+            initAudioContext();
+            appState.musicPlaying = true;
+            updateMusicUI();
 
-    function loopFrame(now) {
-      updateMetersAndTime(now);
-      drawOverview('overviewCanvasA', state.decks.A);
-      drawOverview('overviewCanvasB', state.decks.B);
-      drawBeatgrid();
-      requestAnimationFrame(loopFrame);
-    }
+            let step = 0;
+            musicInterval = setInterval(() => {
+                if (!appState.musicPlaying) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const noteGain = audioCtx.createGain();
 
-    /* ============================================================
-       8. INITIALIZATION
-       ============================================================ */
-    window.addEventListener('resize', resizeCanvases);
-    window.addEventListener('DOMContentLoaded', () => {
-      loadFromLocalStorage();
-      applyLanguageUI();
-      resizeCanvases();
-      renderDeckStats('A');
-      renderDeckStats('B');
+                // Pick melodic pattern
+                const noteFreq = track.notes[(step + Math.floor(Math.random() * 2)) % track.notes.length];
+                osc.type = trackKey === 'oriental' ? 'triangle' : 'sine';
+                osc.frequency.setValueAtTime(noteFreq, now);
 
-      ['A', 'B'].forEach((id) => {
-        const d = state.decks[id];
-        setSliderValue('eqHi' + id, d.eq.hi);
-        setSliderValue('eqMid' + id, d.eq.mid);
-        setSliderValue('eqLow' + id, d.eq.low);
-        setKnobValue('trimKnob' + id, d.trim);
-        setSliderValue('volSlider' + id, d.volume);
+                noteGain.gain.setValueAtTime(0.001, now);
+                noteGain.gain.linearRampToValueAtTime(0.22, now + 0.08);
+                noteGain.gain.exponentialRampToValueAtTime(0.001, now + (track.tempo / 1000) * 1.6);
 
-        initHorizontalSlider(document.getElementById('eqHi' + id), (v) => { state.decks[id].eq.hi = v; updateDeckMixRouting(); saveToLocalStorage(); });
-        initHorizontalSlider(document.getElementById('eqMid' + id), (v) => { state.decks[id].eq.mid = v; updateDeckMixRouting(); saveToLocalStorage(); });
-        initHorizontalSlider(document.getElementById('eqLow' + id), (v) => { state.decks[id].eq.low = v; updateDeckMixRouting(); saveToLocalStorage(); });
-        initKnob(document.getElementById('trimKnob' + id), (v) => { state.decks[id].trim = v; updateDeckMixRouting(); saveToLocalStorage(); });
-        initVerticalSlider(document.getElementById('volSlider' + id), (v) => { state.decks[id].volume = v; updateDeckMixRouting(); saveToLocalStorage(); });
-        bindOverviewScrub('overviewWrap' + id, id);
-      });
+                osc.connect(noteGain);
+                noteGain.connect(masterGain);
 
-      setSliderValue('filterSlider', state.filterVal);
-      document.getElementById('filterOnBtn').classList.toggle('active', state.filterActive);
+                osc.start(now);
+                osc.stop(now + (track.tempo / 1000) * 1.7);
+                step++;
+            }, track.tempo);
+        }
 
-      initVerticalSlider(document.getElementById('filterSlider'), (v) => {
-        state.filterVal = v;
-        updateDeckMixRouting();
-        saveToLocalStorage();
-      });
+        function stopBuiltInMusic(updateUI = true) {
+            appState.musicPlaying = false;
+            if (musicInterval) {
+                clearInterval(musicInterval);
+                musicInterval = null;
+            }
+            if (updateUI) updateMusicUI();
+        }
 
-      initCrossfader(document.getElementById('crossfader'), (v) => {
-        state.crossfader = v;
-        updateDeckMixRouting();
-        saveToLocalStorage();
-      });
+        function toggleBuiltInMusic() {
+            if (appState.musicPlaying) {
+                stopBuiltInMusic();
+                showToast('تم إيقاف المزيكا');
+            } else {
+                playAmbientTrack(appState.currentTrack);
+                showToast('شغلتلك مزيكا رايقة 🎵');
+            }
+        }
 
-      initHorizontalSlider(document.getElementById('fxMixSlider'), (v) => {
-        state.decks[state.activeFxDeck].fx.mix = v;
-        updateDeckMixRouting();
-        saveToLocalStorage();
-      });
+        function adjustVolume(delta) {
+            appState.musicVolume = Math.max(0.05, Math.min(1.0, appState.musicVolume + delta));
+            if (masterGain) {
+                masterGain.gain.value = appState.musicVolume;
+            }
+            showToast(`مستوى الصوت: ${Math.round(appState.musicVolume * 100)}%`);
+        }
 
-      requestAnimationFrame(loopFrame);
-    });
-  </script>
+        function updateMusicUI() {
+            const btn = document.getElementById('playPauseMusicBtn');
+            const tag = document.getElementById('musicStateTag');
+            const art = document.getElementById('albumArtBox');
+            if (appState.musicPlaying) {
+                btn.innerHTML = '<i class="fa-solid fa-pause"></i><span>إيقاف مؤقت</span>';
+                tag.textContent = 'شغال الآن';
+                tag.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                art.classList.add('animate-pulse');
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-play"></i><span>تشغيل فوري</span>';
+                tag.textContent = 'متوقف';
+                tag.className = 'text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30';
+                art.classList.remove('animate-pulse');
+            }
+        }
+
+        // --- 5. EXTERNAL APP LAUNCHERS (ANGHAMI & YOUTUBE) ---
+        function launchAnghami(searchQuery = '') {
+            triggerWebhook('PLAY_ANGHAMI', { query: searchQuery });
+            // Try Anghami deep link first, fallback to web player
+            const webUrl = searchQuery 
+                ? `https://play.anghami.com/search/${encodeURIComponent(searchQuery)}`
+                : 'https://play.anghami.com';
+            
+            const iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            iframe.src = searchQuery ? `anghami://search/${encodeURIComponent(searchQuery)}` : 'anghami://';
+            document.body.appendChild(iframe);
+            setTimeout(() => {
+                document.body.removeChild(iframe);
+                window.open(webUrl, '_blank');
+            }, 600);
+        }
+
+        function launchYouTubeMusic() {
+            triggerWebhook('PLAY_YOUTUBE', {});
+            window.open('https://music.youtube.com', '_blank');
+        }
+
+        // --- 6. SMART HOME DEVICES & WEBHOOK AUTOMATION ---
+        function toggleSmartDevice(deviceKey, forceState = null) {
+            const nextState = forceState !== null ? forceState : !appState.devices[deviceKey];
+            appState.devices[deviceKey] = nextState;
+
+            const card = document.getElementById(`device-${deviceKey}`);
+            const icon = document.getElementById(`icon-${deviceKey}`);
+            const status = document.getElementById(`status-${deviceKey}`);
+            const pill = document.getElementById(`pill-${deviceKey}`);
+
+            if (nextState) {
+                card.classList.add('glass-card-active');
+                icon.className = 'w-10 h-10 rounded-xl bg-cyan-500 text-slate-950 flex items-center justify-center text-lg shadow-md transition';
+                pill.className = 'w-3 h-3 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]';
+                status.textContent = deviceKey === 'cinema' ? 'مُفعّل' : 'شغال';
+                status.className = 'text-xs text-cyan-300 font-bold';
+            } else {
+                card.classList.remove('glass-card-active');
+                icon.className = 'w-10 h-10 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center text-lg transition';
+                pill.className = 'w-3 h-3 rounded-full bg-slate-600';
+                status.textContent = deviceKey === 'cinema' ? 'عادي' : 'مقفول';
+                status.className = 'text-xs text-slate-400';
+            }
+
+            if (deviceKey === 'cinema') {
+                document.body.classList.toggle('cinema-mode', nextState);
+            }
+
+            triggerWebhook(`DEVICE_${deviceKey.toUpperCase()}_${nextState ? 'ON' : 'OFF'}`, { device: deviceKey, state: nextState });
+        }
+
+        function callBakeeza() {
+            const msg = "باكيزة! يا باكيزة تعالي هنا يا بسبس!";
+            document.getElementById('saloumResponseText').textContent = msg;
+            speakArabic(msg);
+            triggerWebhook('CALL_BAKEEZA', {});
+        }
+
+        async function triggerWebhook(actionName, payload = {}) {
+            if (!config.webhookUrl) return;
+            try {
+                const url = new URL(config.webhookUrl);
+                url.searchParams.set('action', actionName);
+                url.searchParams.set('source', 'saloum_assistant');
+                await fetch(url.toString(), { mode: 'no-cors' });
+            } catch (err) {
+                // Silent fail for offline/local testing
+            }
+        }
+
+        // --- 7. COUNTDOWN TIMER ---
+        function startCountdownTimer(seconds, label = 'مؤقت سلوم') {
+            stopTimer();
+            appState.timerSecondsLeft = seconds;
+            document.getElementById('timerLabel').textContent = label;
+            document.getElementById('timerWidget').classList.remove('hidden');
+            renderTimer();
+
+            appState.timerInterval = setInterval(() => {
+                appState.timerSecondsLeft--;
+                renderTimer();
+                if (appState.timerSecondsLeft <= 0) {
+                    stopTimer();
+                    playChime('alarm');
+                    const doneMsg = `يا إسلام! الوقت خلص بتاع ${label}!`;
+                    document.getElementById('saloumResponseText').textContent = doneMsg;
+                    speakArabic(doneMsg);
+                }
+            }, 1000);
+        }
+
+        function renderTimer() {
+            const mins = Math.floor(appState.timerSecondsLeft / 60);
+            const secs = appState.timerSecondsLeft % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function stopTimer() {
+            if (appState.timerInterval) {
+                clearInterval(appState.timerInterval);
+                appState.timerInterval = null;
+            }
+            document.getElementById('timerWidget').classList.add('hidden');
+        }
+
+        // --- 8. SPEECH RECOGNITION (WAKE WORD "يا سلوم" + COMMANDS) ---
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let isRecognizing = false;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.lang = 'ar-EG';
+            recognition.continuous = false;
+            recognition.interimResults = true;
+
+            recognition.onstart = () => {
+                isRecognizing = true;
+                if (!appState.continuousWakeWord || appState.awaitingCommandAfterWake) {
+                    setSaloumState('listening');
+                }
+            };
+
+            recognition.onresult = (event) => {
+                let transcript = '';
+                let isFinal = false;
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                    if (event.results[i].isFinal) isFinal = true;
+                }
+
+                const cleanText = transcript.trim();
+                if (!cleanText) return;
+
+                // Show live transcript
+                document.getElementById('userSpeechBox').classList.remove('hidden');
+                document.getElementById('userTranscriptText').textContent = cleanText;
+
+                // Wake word detection regex
+                const wakeRegex = /(يا\s*سلوم|سلوم|يا\s*سالم|saloum)/i;
+
+                if (appState.continuousWakeWord && !appState.awaitingCommandAfterWake) {
+                    if (wakeRegex.test(cleanText)) {
+                        const commandAfterWake = cleanText.replace(wakeRegex, '').trim();
+                        if (isFinal && commandAfterWake.length > 2) {
+                            // User said "يا سلوم شغل ميوزك" in one breath
+                            playChime('wake');
+                            processCommand(commandAfterWake);
+                        } else if (isFinal) {
+                            // User just said "يا سلوم" -> enter active command capture
+                            appState.awaitingCommandAfterWake = true;
+                            playChime('wake');
+                            setSaloumState('listening', 'أيوة يا إسلام.. قول أمرك!');
+                        }
+                    }
+                } else {
+                    // Direct command mode
+                    if (isFinal) {
+                        appState.awaitingCommandAfterWake = false;
+                        const stripped = cleanText.replace(wakeRegex, '').trim() || cleanText;
+                        processCommand(stripped);
+                    }
+                }
+            };
+
+            recognition.onerror = (event) => {
+                isRecognizing = false;
+                if (event.error === 'not-allowed') {
+                    showToast('يرجى السماح بصلاحية الميكروفون من المتصفح');
+                    appState.continuousWakeWord = false;
+                    updateWakeWordUI();
+                }
+                if (appState.mode === 'listening') {
+                    setSaloumState('idle');
+                }
+            };
+
+            recognition.onend = () => {
+                isRecognizing = false;
+                if (appState.continuousWakeWord && appState.mode !== 'speaking' && appState.mode !== 'thinking') {
+                    setTimeout(() => {
+                        try { if (!isRecognizing) recognition.start(); } catch (e) {}
+                    }, 350);
+                } else if (appState.mode === 'listening') {
+                    setSaloumState('idle');
+                }
+            };
+        }
+
+        function activateManualListening() {
+            if (!recognition) {
+                showToast('المتصفح لا يدعم التعرف الصوتي، استخدم الكتابة بالأسفل');
+                return;
+            }
+            stopSpeaking();
+            playChime('wake');
+            appState.awaitingCommandAfterWake = true;
+            setSaloumState('listening', 'سامعك يا إسلام.. اتكلم دلوقتي');
+            try {
+                if (!isRecognizing) recognition.start();
+            } catch (e) {}
+        }
+
+        function toggleContinuousListening() {
+            if (!recognition) {
+                showToast('المتصفح لا يدعم التعرف الصوتي المستمر');
+                return;
+            }
+            appState.continuousWakeWord = !appState.continuousWakeWord;
+            updateWakeWordUI();
+
+            if (appState.continuousWakeWord) {
+                playChime('wake');
+                showToast('تم تفعيل النداء التلقائي: قول "يا سلوم" في أي وقت');
+                setSaloumState('idle');
+                try { if (!isRecognizing) recognition.start(); } catch (e) {}
+            } else {
+                appState.awaitingCommandAfterWake = false;
+                try { recognition.stop(); } catch (e) {}
+                setSaloumState('idle');
+            }
+        }
+
+        function updateWakeWordUI() {
+            const btn = document.getElementById('wakeWordToggleBtn');
+            const dot = document.getElementById('wakeWordDot');
+            const lbl = document.getElementById('wakeWordLabel');
+            if (appState.continuousWakeWord) {
+                btn.className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 transition text-xs sm:text-sm font-bold';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+                lbl.textContent = 'النداء التلقائي: شغال';
+            } else {
+                btn.className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-800/70 hover:bg-slate-800 text-slate-300 transition text-xs sm:text-sm font-bold';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
+                lbl.textContent = 'النداء التلقائي: متوقف';
+            }
+        }
+
+        // --- 9. TEXT-TO-SPEECH (EGYPTIAN / ARABIC VOICE OUTPUT) ---
+        function speakArabic(text) {
+            if (!('speechSynthesis' in window)) {
+                setSaloumState('idle');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ar-EG';
+            utterance.rate = config.voiceRate;
+            utterance.pitch = config.voicePitch;
+
+            const voices = window.speechSynthesis.getVoices();
+            const arabicVoice = voices.find(v => v.lang.includes('ar-EG')) 
+                             || voices.find(v => v.lang.includes('ar'));
+            if (arabicVoice) utterance.voice = arabicVoice;
+
+            utterance.onstart = () => setSaloumState('speaking');
+            utterance.onend = () => {
+                setSaloumState('idle');
+                if (appState.continuousWakeWord && recognition && !isRecognizing) {
+                    try { recognition.start(); } catch (e) {}
+                }
+            };
+            utterance.onerror = () => setSaloumState('idle');
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopSpeaking() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            setSaloumState('idle');
+        }
+
+        // --- 10. GEMINI AI BRAIN + STRUCTURED INTENT ROUTER ---
+        function handleTextSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('manualTextInput');
+            const val = input.value.trim();
+            if (!val) return;
+            input.value = '';
+            document.getElementById('userSpeechBox').classList.remove('hidden');
+            document.getElementById('userTranscriptText').textContent = val;
+            processCommand(val);
+        }
+
+        async function processCommand(commandText) {
+            setSaloumState('thinking', 'سلوم بيفكر في طلبك...');
+
+            // 1. Fast Local Intent Matching for Instant Smart-Home & Media Response
+            const lower = commandText.toLowerCase();
+
+            // A) Anghami / Specific Song
+            if (lower.includes('انغامي') || lower.includes('أنغامي')) {
+                const query = commandText.replace(/(شغل|افتح|على|علي|انغامي|أنغامي)/g, '').trim();
+                const reply = query 
+                    ? `من عنيا يا إسلام، هفتحلك أنغامي وأشغلك ${query} حالاً.`
+                    : `حاضر، بفتحلك أنغامي دلوقتي علشان تسمع اللي على مزاجك.`;
+                finishResponse(reply);
+                launchAnghami(query);
+                return;
+            }
+
+            // B) Built-in Music Control
+            if (lower.includes('وقف') && (lower.includes('ميوزك') || lower.includes('مزيكا') || lower.includes('اغاني') || lower.includes('أغاني') || lower.includes('الصوت'))) {
+                stopBuiltInMusic();
+                finishResponse('تم، وقفت المزيكا.');
+                return;
+            }
+            if (lower.includes('شغل') && (lower.includes('ميوزك') || lower.includes('مزيكا') || lower.includes('اغاني') || lower.includes('أغاني') || lower.includes('موسيقى'))) {
+                const track = lower.includes('شرقي') ? 'oriental' : (lower.includes('تركيز') ? 'focus' : 'chill');
+                playAmbientTrack(track);
+                finishResponse('شغلتلك مزيكا رايقة تظبط مود الشقة.');
+                return;
+            }
+            if (lower.includes('علي الصوت') || lower.includes('ارفع الصوت')) {
+                adjustVolume(0.2);
+                finishResponse('عليت الصوت شوية.');
+                return;
+            }
+            if (lower.includes('وطي الصوت') || lower.includes('اخفض الصوت')) {
+                adjustVolume(-0.2);
+                finishResponse('وطيت الصوت حاضر.');
+                return;
+            }
+
+            // C) Timer Commands
+            if (lower.includes('تايمر') || lower.includes('مؤقت') || lower.includes('منبه')) {
+                const numMatch = lower.match(/(\d+)/);
+                let seconds = 120; // default 2 mins
+                if (lower.includes('دقيقتين')) seconds = 120;
+                else if (lower.includes('نص ساعة')) seconds = 1800;
+                else if (numMatch) {
+                    const val = parseInt(numMatch[1], 10);
+                    seconds = lower.includes('ثاني') || lower.includes('ثوان') ? val : val * 60;
+                }
+                startCountdownTimer(seconds, `مؤقت (${Math.round(seconds/60) || seconds} ${seconds < 60 ? 'ثانية' : 'دقيقة'})`);
+                finishResponse(`تمام يا إسلام، ظبطتلك التايمر وهنبهك أول ما يخلص.`);
+                return;
+            }
+
+            // D) Smart Home Devices
+            if (lower.includes('النور') || lower.includes('الاضاءة') || lower.includes('الإضاءة')) {
+                const turnOn = lower.includes('افتح') || lower.includes('شغل') || lower.includes('نور');
+                const turnOff = lower.includes('اقفل') || lower.includes('اطفي');
+                const state = turnOff ? false : true;
+                toggleSmartDevice('light', state);
+                finishResponse(state ? 'نورتلك إضاءة الصالة.' : 'قفلت إضاءة الصالة.');
+                return;
+            }
+            if (lower.includes('التكييف') || lower.includes('تكييف')) {
+                const turnOff = lower.includes('اقفل') || lower.includes('اطفي');
+                toggleSmartDevice('ac', !turnOff);
+                finishResponse(!turnOff ? 'شغلتلك التكييف على ٢٢ درجة.' : 'قفلت التكييف.');
+                return;
+            }
+            if (lower.includes('السينما') || lower.includes('سينما')) {
+                const turnOff = lower.includes('اقفل') || lower.includes('الغي');
+                toggleSmartDevice('cinema', !turnOff);
+                if (!turnOff) toggleSmartDevice('light', false);
+                finishResponse(!turnOff ? 'فعلتلك وضع السينما وهديت الإضاءة. مشاهدة ممتعة!' : 'رجعت الشقة للوضع العادي.');
+                return;
+            }
+            if (lower.includes('باكيزة')) {
+                callBakeeza();
+                return;
+            }
+
+            // 2. General Conversational & Intelligent Queries via Gemini AI API
+            try {
+                const aiReply = await askGeminiSaloum(commandText);
+                finishResponse(aiReply);
+            } catch (err) {
+                finishResponse('أنا معاك يا إسلام! تقدر تطلب مني أشغل مزيكا أو أنغامي، أظبط تايمر، أو أتحكم في إضاءة الشقة.');
+            }
+        }
+
+        function finishResponse(text) {
+            document.getElementById('saloumResponseText').textContent = text;
+            speakArabic(text);
+        }
+
+        // Exponential Backoff Fetch to Gemini API
+        async function askGeminiSaloum(userPrompt) {
+            const activeKey = config.apiKey || DEFAULT_ENV_API_KEY;
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${activeKey}`;
+
+            const systemPrompt = `أنت "سلوم" (Saloum)، مساعد منزلي ذكي شغال على تابلت في شقة إسلام طارق في القاهرة.
+اتكلم بالعامية المصرية الطبيعية، خفيفة الدم، الودودة، والمختصرة جداً (جملتين أو تلاتة بالكتير علشان ردك هيتنطق بالصوت).
+متستخدمش رموز تعبيرية كتير أو علامات تنسيق معقدة علشان النطق الصوتي يكون سلس.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                tools: [{ google_search: {} }]
+            };
+
+            let delay = 1000;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error('API Error');
+                    const data = await response.json();
+                    const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (replyText) {
+                        return replyText.replace(/[*#_`]/g, '').trim();
+                    }
+                } catch (e) {
+                    if (attempt === 2) throw e;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+            throw new Error('Fallback triggered');
+        }
+
+        // --- 11. SETTINGS & FULLSCREEN HELPERS ---
+        function openSettings() {
+            document.getElementById('settingApiKey').value = config.apiKey;
+            document.getElementById('settingWebhookUrl').value = config.webhookUrl;
+            document.getElementById('settingRate').value = config.voiceRate;
+            document.getElementById('settingPitch').value = config.voicePitch;
+            document.getElementById('rateVal').innerText = config.voiceRate;
+            document.getElementById('pitchVal').innerText = config.voicePitch;
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function saveSettings() {
+            config.apiKey = document.getElementById('settingApiKey').value.trim();
+            config.webhookUrl = document.getElementById('settingWebhookUrl').value.trim();
+            config.voiceRate = parseFloat(document.getElementById('settingRate').value);
+            config.voicePitch = parseFloat(document.getElementById('settingPitch').value);
+
+            localStorage.setItem('saloum_api_key', config.apiKey);
+            localStorage.setItem('saloum_webhook_url', config.webhookUrl);
+            localStorage.setItem('saloum_voice_rate', config.voiceRate);
+            localStorage.setItem('saloum_voice_pitch', config.voicePitch);
+
+            closeSettings();
+            showToast('تم حفظ إعدادات سلوم بنجاح ✅');
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        // Preload Arabic voices on load
+        window.speechSynthesis?.getVoices();
+    </script>
 </body>
 </html>
