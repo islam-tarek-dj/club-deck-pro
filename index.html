@@ -601,6 +601,7 @@
             mode: 'idle',
             continuousWakeWord: false,
             awaitingCommandAfterWake: false,
+            followUpActive: false,
             micBlocked: false,
             devices: {
                 light: false,
@@ -657,9 +658,15 @@
                 label.textContent = statusText || 'سلوم بيرد عليك...';
             } else {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0';
-                label.textContent = statusText || (appState.continuousWakeWord
-                    ? 'في وضع الاستماع.. قول "يا سلوم"'
-                    : 'جاهز.. قول "يا سلوم" أو اضغط عليّ');
+                if (statusText) {
+                    label.textContent = statusText;
+                } else if (appState.followUpActive) {
+                    label.textContent = 'منتظر أمرك.. اتكلم دلوقتي بدون نداء';
+                } else if (appState.continuousWakeWord) {
+                    label.textContent = 'في وضع الاستماع.. قول "يا سلوم"';
+                } else {
+                    label.textContent = 'جاهز.. قول "يا سلوم" أو اضغط عليّ';
+                }
             }
         }
 
@@ -918,17 +925,58 @@
             document.getElementById('timerWidget').classList.add('hidden');
         }
 
-        // --- 8. SPEECH RECOGNITION WITH SAFE PERMISSION & LOOP GUARD ---
+        // --- 8. SPEECH RECOGNITION WITH FOLLOW-UP WINDOW & LOOP GUARD ---
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         let recognition = null;
         let isRecognizing = false;
         let restartTimeout = null;
+        let followUpTimeout = null;
+        let lastProcessedSignature = '';
+        let lastProcessedAt = 0;
 
         function clearRestartTimeout() {
             if (restartTimeout) {
                 clearTimeout(restartTimeout);
                 restartTimeout = null;
             }
+        }
+
+        function clearFollowUpWindow() {
+            appState.followUpActive = false;
+            if (followUpTimeout) {
+                clearTimeout(followUpTimeout);
+                followUpTimeout = null;
+            }
+        }
+
+        function startFollowUpWindow(durationMs = 8500) {
+            clearFollowUpWindow();
+            appState.followUpActive = true;
+            followUpTimeout = setTimeout(() => {
+                appState.followUpActive = false;
+                appState.awaitingCommandAfterWake = false;
+                if (appState.mode === 'idle') {
+                    setSaloumState('idle');
+                }
+            }, durationMs);
+        }
+
+        function normalizeArabicText(str) {
+            return (str || '')
+                .replace(/[إأآا]/g, 'ا')
+                .replace(/ى/g, 'ي')
+                .replace(/ة/g, 'ه')
+                .replace(/[^\u0600-\u06FF0-9a-zA-Z\s]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toLowerCase();
+        }
+
+        function safeStartRecognition() {
+            if (!recognition || isRecognizing || appState.micBlocked || appState.mode === 'speaking') return;
+            try {
+                recognition.start();
+            } catch (e) {}
         }
 
         async function ensureMicStreamIfPossible() {
@@ -944,6 +992,7 @@
                 if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
                     appState.micBlocked = true;
                     appState.continuousWakeWord = false;
+                    clearFollowUpWindow();
                     updateWakeWordUI();
                     showToast('صلاحية الميكروفون مرفوضة — فعّلها من إعدادات التابلت');
                     document.getElementById('saloumResponseText').textContent =
@@ -957,49 +1006,90 @@
         if (SpeechRecognition) {
             recognition = new SpeechRecognition();
             recognition.lang = 'ar-EG';
-            recognition.continuous = false;
+            recognition.continuous = true;
             recognition.interimResults = true;
 
             recognition.onstart = () => {
                 isRecognizing = true;
-                if (!appState.continuousWakeWord || appState.awaitingCommandAfterWake) {
+                if (!appState.continuousWakeWord || appState.awaitingCommandAfterWake || appState.followUpActive) {
                     setSaloumState('listening');
                 }
             };
 
             recognition.onresult = (event) => {
-                let transcript = '';
-                let isFinal = false;
+                if (appState.mode === 'speaking' || appState.mode === 'thinking') return;
+
+                let interimText = '';
+                let finalText = '';
+
                 for (let i = event.resultIndex; i < event.results.length; i++) {
-                    transcript += event.results[i][0].transcript;
-                    if (event.results[i].isFinal) isFinal = true;
+                    const chunk = event.results[i][0]?.transcript || '';
+                    if (event.results[i].isFinal) {
+                        finalText += ' ' + chunk;
+                    } else {
+                        interimText += ' ' + chunk;
+                    }
                 }
 
-                const cleanText = transcript.trim();
-                if (!cleanText) return;
+                const displayText = (finalText || interimText).trim();
+                if (!displayText) return;
 
                 document.getElementById('userSpeechBox').classList.remove('hidden');
-                document.getElementById('userTranscriptText').textContent = cleanText;
+                document.getElementById('userTranscriptText').textContent = displayText;
 
-                const wakeRegex = /(يا\s*سلوم|سلوم|يا\s*سالم|saloum)/i;
+                const wakeRegex = /(يا\s*سلوم|سلوم|يا\s*سالم|سالم|saloum)/i;
+                const normalizedDisplay = normalizeArabicText(displayText);
 
-                if (appState.continuousWakeWord && !appState.awaitingCommandAfterWake) {
-                    if (wakeRegex.test(cleanText)) {
-                        const commandAfterWake = cleanText.replace(wakeRegex, '').trim();
-                        if (isFinal && commandAfterWake.length > 1) {
+                // Fast wake-word trigger even on interim result so Saloum replies immediately
+                if (!appState.awaitingCommandAfterWake && !appState.followUpActive) {
+                    if (wakeRegex.test(displayText)) {
+                        const afterWake = displayText.replace(wakeRegex, '').trim();
+                        if (afterWake.length > 1) {
+                            const sig = `${normalizedDisplay}|${afterWake}`;
+                            const now = Date.now();
+                            if (sig === lastProcessedSignature && now - lastProcessedAt < 1800) return;
+                            lastProcessedSignature = sig;
+                            lastProcessedAt = now;
+
                             playChime('wake');
-                            processCommand(commandAfterWake);
-                        } else if (isFinal) {
+                            processCommand(afterWake);
+                            return;
+                        }
+                        if (finalText.trim()) {
                             appState.awaitingCommandAfterWake = true;
+                            startFollowUpWindow(8500);
                             playChime('wake');
-                            setSaloumState('listening', 'أيوة يا إسلام.. قول أمرك!');
+                            finishResponse('أيوة يا إسلام؟ قول أمرك.');
+                            return;
                         }
                     }
-                } else {
-                    if (isFinal) {
+                }
+
+                if (finalText.trim()) {
+                    const cleanFinal = finalText.trim();
+                    const sig = normalizeArabicText(cleanFinal);
+                    const now = Date.now();
+                    if (!sig || (sig === lastProcessedSignature && now - lastProcessedAt < 1500)) return;
+
+                    if (appState.awaitingCommandAfterWake || appState.followUpActive || !appState.continuousWakeWord) {
+                        lastProcessedSignature = sig;
+                        lastProcessedAt = now;
                         appState.awaitingCommandAfterWake = false;
-                        const stripped = cleanText.replace(wakeRegex, '').trim() || cleanText;
+                        clearFollowUpWindow();
+                        const stripped = cleanFinal.replace(wakeRegex, '').trim() || cleanFinal;
                         processCommand(stripped);
+                    } else if (wakeRegex.test(cleanFinal)) {
+                        lastProcessedSignature = sig;
+                        lastProcessedAt = now;
+                        const afterWake = cleanFinal.replace(wakeRegex, '').trim();
+                        if (afterWake.length > 1) {
+                            processCommand(afterWake);
+                        } else {
+                            appState.awaitingCommandAfterWake = true;
+                            startFollowUpWindow(8500);
+                            playChime('wake');
+                            finishResponse('أيوة يا إسلام؟ قول أمرك.');
+                        }
                     }
                 }
             };
@@ -1011,6 +1101,7 @@
                 if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
                     appState.micBlocked = true;
                     appState.continuousWakeWord = false;
+                    clearFollowUpWindow();
                     updateWakeWordUI();
                     setSaloumState('idle', 'الميكروفون محتاج إذن من التابلت');
                     showToast('الميكروفون مرفوض (NotAllowedError) — اسمح له من إعدادات التابلت');
@@ -1021,13 +1112,16 @@
 
                 if (event.error === 'audio-capture') {
                     appState.continuousWakeWord = false;
+                    clearFollowUpWindow();
                     updateWakeWordUI();
                     setSaloumState('idle', 'مفيش ميكروفون متاح حالياً');
                     showToast('لم يتم العثور على ميكروفون نشط');
                     return;
                 }
 
-                if (appState.mode === 'listening') {
+                if (appState.continuousWakeWord || appState.followUpActive) {
+                    restartTimeout = setTimeout(() => safeStartRecognition(), 400);
+                } else if (appState.mode === 'listening') {
                     setSaloumState('idle');
                 }
             };
@@ -1041,12 +1135,12 @@
                     return;
                 }
 
-                if (appState.continuousWakeWord && appState.mode !== 'speaking' && appState.mode !== 'thinking') {
-                    restartTimeout = setTimeout(() => {
-                        if (appState.continuousWakeWord && !isRecognizing && !appState.micBlocked && appState.mode !== 'speaking') {
-                            try { recognition.start(); } catch (e) {}
-                        }
-                    }, 500);
+                if (appState.mode === 'speaking' || appState.mode === 'thinking') {
+                    return;
+                }
+
+                if (appState.continuousWakeWord || appState.followUpActive) {
+                    restartTimeout = setTimeout(() => safeStartRecognition(), 300);
                 } else if (appState.mode === 'listening') {
                     setSaloumState('idle');
                 }
@@ -1066,12 +1160,9 @@
 
             playChime('wake');
             appState.awaitingCommandAfterWake = true;
+            startFollowUpWindow(9000);
             setSaloumState('listening', 'سامعك يا إسلام.. اتكلم دلوقتي');
-            try {
-                if (!isRecognizing) recognition.start();
-            } catch (e) {
-                setSaloumState('idle');
-            }
+            safeStartRecognition();
         }
 
         async function toggleContinuousListening() {
@@ -1090,12 +1181,11 @@
                 playChime('wake');
                 showToast('تم تفعيل النداء التلقائي: قول "يا سلوم"');
                 setSaloumState('idle');
-                try {
-                    if (!isRecognizing && appState.mode !== 'speaking') recognition.start();
-                } catch (e) {}
+                safeStartRecognition();
             } else {
                 appState.continuousWakeWord = false;
                 appState.awaitingCommandAfterWake = false;
+                clearFollowUpWindow();
                 updateWakeWordUI();
                 try { recognition.stop(); } catch (e) {}
                 setSaloumState('idle');
@@ -1118,7 +1208,7 @@
             }
         }
 
-        // --- 9. TEXT-TO-SPEECH ---
+        // --- 9. TEXT-TO-SPEECH WITH CLEAN RE-LISTEN ---
         function speakArabic(text) {
             clearRestartTimeout();
             if (recognition && isRecognizing) {
@@ -1127,6 +1217,9 @@
 
             if (!('speechSynthesis' in window)) {
                 setSaloumState('idle');
+                if (appState.continuousWakeWord || appState.followUpActive) {
+                    restartTimeout = setTimeout(() => safeStartRecognition(), 350);
+                }
                 return;
             }
 
@@ -1147,14 +1240,8 @@
                     if (finished) return;
                     finished = true;
                     setSaloumState('idle');
-                    if (appState.continuousWakeWord && recognition && !isRecognizing && !appState.micBlocked) {
-                        restartTimeout = setTimeout(() => {
-                            try {
-                                if (appState.continuousWakeWord && !isRecognizing && appState.mode === 'idle') {
-                                    recognition.start();
-                                }
-                            } catch (e) {}
-                        }, 450);
+                    if ((appState.continuousWakeWord || appState.followUpActive) && recognition && !appState.micBlocked) {
+                        restartTimeout = setTimeout(() => safeStartRecognition(), 350);
                     }
                 };
 
@@ -1165,8 +1252,7 @@
                 setSaloumState('speaking');
                 window.speechSynthesis.speak(utterance);
 
-                // Safety fallback timer if engine never fires onend
-                const approxMs = Math.max(2500, Math.min(12000, text.length * 90));
+                const approxMs = Math.max(2200, Math.min(11000, text.length * 85));
                 setTimeout(() => {
                     if (!finished && appState.mode === 'speaking') {
                         onDone();
@@ -1174,6 +1260,9 @@
                 }, approxMs);
             } catch (e) {
                 setSaloumState('idle');
+                if (appState.continuousWakeWord || appState.followUpActive) {
+                    restartTimeout = setTimeout(() => safeStartRecognition(), 350);
+                }
             }
         }
 
@@ -1182,6 +1271,9 @@
                 try { window.speechSynthesis.cancel(); } catch (e) {}
             }
             setSaloumState('idle');
+            if (appState.continuousWakeWord || appState.followUpActive) {
+                restartTimeout = setTimeout(() => safeStartRecognition(), 300);
+            }
         }
 
         // --- 10. COMMAND ROUTER & GEMINI AI BRAIN ---
@@ -1204,9 +1296,9 @@
 
         async function processCommand(commandText) {
             setSaloumState('thinking', 'سلوم بيفكر في طلبك...');
-            const lower = commandText.toLowerCase().trim();
+            const norm = normalizeArabicText(commandText);
 
-            if (lower.includes('انغامي') || lower.includes('أنغامي') || lower.includes('anghami')) {
+            if (norm.includes('انغامي') || norm.includes('anghami')) {
                 const query = commandText.replace(/(شغل|افتح|على|علي|انغامي|أنغامي|anghami)/gi, '').trim();
                 const reply = query
                     ? `من عنيا يا إسلام، بفتحلك أنغامي على ${query} حالاً.`
@@ -1216,51 +1308,51 @@
                 return;
             }
 
-            if (lower.includes('يوتيوب') || lower.includes('youtube')) {
+            if (norm.includes('يوتيوب') || norm.includes('youtube')) {
                 finishResponse('حاضر، بفتحلك يوتيوب ميوزك.');
                 launchYouTubeMusic();
                 return;
             }
 
-            if ((lower.includes('وقف') || lower.includes('اقفل') || lower.includes('اطفي') || lower.includes('اسكت')) &&
-                (lower.includes('ميوزك') || lower.includes('مزيكا') || lower.includes('اغاني') || lower.includes('أغاني') || lower.includes('موسيقى'))) {
+            if ((norm.includes('وقف') || norm.includes('اقفل') || norm.includes('اطفي') || norm.includes('اسكت')) &&
+                (norm.includes('ميوزك') || norm.includes('مزيكا') || norm.includes('اغاني') || norm.includes('موسيقي'))) {
                 stopBuiltInMusic();
                 finishResponse('تم، وقفت المزيكا.');
                 return;
             }
 
-            if (lower.includes('شغل') && (lower.includes('ميوزك') || lower.includes('مزيكا') || lower.includes('اغاني') || lower.includes('أغاني') || lower.includes('موسيقى'))) {
-                const track = lower.includes('شرقي') ? 'oriental' : (lower.includes('تركيز') ? 'focus' : 'chill');
+            if (norm.includes('شغل') && (norm.includes('ميوزك') || norm.includes('مزيكا') || norm.includes('اغاني') || norm.includes('موسيقي'))) {
+                const track = norm.includes('شرقي') ? 'oriental' : (norm.includes('تركيز') ? 'focus' : 'chill');
                 playAmbientTrack(track);
                 finishResponse('شغلتلك مزيكا رايقة تظبط مود الشقة.');
                 return;
             }
 
-            if (lower.includes('علي الصوت') || lower.includes('ارفع الصوت')) {
+            if (norm.includes('علي الصوت') || norm.includes('ارفع الصوت')) {
                 adjustVolume(0.2);
                 finishResponse('عليت الصوت شوية.');
                 return;
             }
 
-            if (lower.includes('وطي الصوت') || lower.includes('اخفض الصوت')) {
+            if (norm.includes('وطي الصوت') || norm.includes('اخفض الصوت')) {
                 adjustVolume(-0.2);
                 finishResponse('وطيت الصوت حاضر.');
                 return;
             }
 
-            if (lower.includes('تايمر') || lower.includes('مؤقت') || lower.includes('منبه')) {
-                if (lower.includes('الغ') || lower.includes('وقف') || lower.includes('الغي')) {
+            if (norm.includes('تايمر') || norm.includes('مؤقت') || norm.includes('منبه')) {
+                if (norm.includes('الغ') || norm.includes('وقف')) {
                     stopTimer();
                     finishResponse('لغيت التايمر حاضر.');
                     return;
                 }
-                const numMatch = lower.match(/(\d+)/);
+                const numMatch = norm.match(/(\d+)/);
                 let seconds = 120;
-                if (lower.includes('دقيقتين')) seconds = 120;
-                else if (lower.includes('نص ساعة')) seconds = 1800;
+                if (norm.includes('دقيقتين')) seconds = 120;
+                else if (norm.includes('نص ساعه')) seconds = 1800;
                 else if (numMatch) {
                     const val = parseInt(numMatch[1], 10);
-                    seconds = (lower.includes('ثاني') || lower.includes('ثوان')) ? val : val * 60;
+                    seconds = (norm.includes('ثاني') || norm.includes('ثوان')) ? val : val * 60;
                 }
                 const labelText = seconds < 60 ? `${seconds} ثانية` : `${Math.max(1, Math.round(seconds / 60))} دقيقة`;
                 startCountdownTimer(seconds, `مؤقت (${labelText})`);
@@ -1268,56 +1360,59 @@
                 return;
             }
 
-            if (lower.includes('النور') || lower.includes('الاضاءة') || lower.includes('الإضاءة')) {
-                const turnOff = lower.includes('اقفل') || lower.includes('اطفي');
+            if (norm.includes('النور') || norm.includes('الاضاءه')) {
+                const turnOff = norm.includes('اقفل') || norm.includes('اطفي');
                 const state = !turnOff;
                 toggleSmartDevice('light', state);
                 finishResponse(state ? 'نورتلك إضاءة الصالة.' : 'قفلت إضاءة الصالة.');
                 return;
             }
 
-            if (lower.includes('التكييف') || lower.includes('تكييف')) {
-                const turnOff = lower.includes('اقفل') || lower.includes('اطفي');
+            if (norm.includes('التكييف') || norm.includes('تكييف')) {
+                const turnOff = norm.includes('اقفل') || norm.includes('اطفي');
                 toggleSmartDevice('ac', !turnOff);
                 finishResponse(!turnOff ? 'شغلتلك التكييف على ٢٢ درجة.' : 'قفلت التكييف.');
                 return;
             }
 
-            if (lower.includes('السينما') || lower.includes('سينما')) {
-                const turnOff = lower.includes('اقفل') || lower.includes('الغي');
+            if (norm.includes('السينما') || norm.includes('سينما')) {
+                const turnOff = norm.includes('اقفل') || norm.includes('الغ');
                 toggleSmartDevice('cinema', !turnOff);
                 if (!turnOff) toggleSmartDevice('light', false);
                 finishResponse(!turnOff ? 'فعلتلك وضع السينما وهديت الإضاءة.' : 'رجعت الشقة للوضع العادي.');
                 return;
             }
 
-            if (lower.includes('باكيزة')) {
+            if (norm.includes('باكيزه')) {
                 callBakeeza();
                 return;
             }
 
             try {
                 const aiReply = await askGeminiSaloum(commandText);
-                finishResponse(aiReply);
+                finishResponse(aiReply, true);
             } catch (err) {
-                finishResponse(buildSmartLocalFallback(commandText));
+                finishResponse(buildSmartLocalFallback(norm), true);
             }
         }
 
-        function buildSmartLocalFallback(text) {
-            if (text.includes('الساعة') || text.includes('الوقت')) {
+        function buildSmartLocalFallback(normText) {
+            if (normText.includes('الساعه') || normText.includes('الوقت')) {
                 const clock = document.getElementById('liveClock')?.textContent || '';
                 const ampm = document.getElementById('liveAmPm')?.textContent || '';
-                return `الساعة دلوقتي ${clock} ${ampm} يا إسلام.`;
+                return `الساعه دلوقتي ${clock} ${ampm} يا إسلام.`;
             }
-            if (text.includes('ازيك') || text.includes('عامل ايه') || text.includes('أخبارك')) {
+            if (normText.includes('ازيك') || normText.includes('عامل ايه') || normText.includes('اخبارك') || normText.includes('ايه الاخبار')) {
                 return 'الحمد لله يا إسلام زي الفل ومصحصحلك. تحب أعملك إيه دلوقتي؟';
             }
             return 'أنا معاك يا إسلام! اقدر أشغل مزيكا أو أنغامي، أظبط تايمر، أتحكم في النور والتكييف ووضع السينما، أو أنادي باكيزة.';
         }
 
-        function finishResponse(text) {
+        function finishResponse(text, keepFollowUp = false) {
             document.getElementById('saloumResponseText').textContent = text;
+            if (keepFollowUp || appState.awaitingCommandAfterWake) {
+                startFollowUpWindow(8500);
+            }
             speakArabic(text);
         }
 
