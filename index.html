@@ -1343,10 +1343,6 @@
                     finishResponse(aiReply, true);
                     return;
                 } catch (err) {
-                    if (norm.includes('طمني عليك') || norm.includes('طمني') || norm.includes('اخبارك') || norm.includes('ايه الاخبار') || norm.includes('عامل ايه') || norm.includes('ازيك')) {
-                        finishResponse('أنا زي الفل يا إسلام وشغال تمام في الشقة، طمني عليك أنت عامل إيه النهاردة؟', true);
-                        return;
-                    }
                     const reason = err?.message || 'خطأ في الاتصال';
                     finishResponse(`حصلت مشكلة في الربط مع Gemini: ${reason}`, true);
                     return;
@@ -1384,9 +1380,9 @@
             }
 
             const modelsToTry = [
-                'gemini-2.5-flash',
-                'gemini-2.0-flash',
-                'gemini-2.5-flash-lite'
+                'gemini-3.5-flash-lite',
+                'gemini-3.6-flash',
+                'gemini-2.0-flash'
             ];
 
             const promptText =
