@@ -79,7 +79,7 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         @media (min-width: 640px) {
@@ -96,7 +96,7 @@
         .orb-ring {
             position: absolute;
             border-radius: 50%;
-            transition: all 0.4s ease;
+            transition: all 0.3s ease;
         }
 
         .orb-ring-outer {
@@ -125,13 +125,13 @@
             align-items: center;
             justify-content: center;
             z-index: 10;
-            transition: all 0.35s ease;
+            transition: all 0.3s ease;
         }
 
         .state-listening .orb-ring-outer {
             border-color: #10b981;
             box-shadow: 0 0 65px rgba(16, 185, 129, 0.75), inset 0 0 35px rgba(16, 185, 129, 0.5);
-            animation: pulseFast 1.2s ease-in-out infinite;
+            animation: pulseFast 1.1s ease-in-out infinite;
         }
         .state-listening .orb-core {
             background: radial-gradient(circle at 30% 30%, #34d399, #059669 50%, #065f46 100%);
@@ -142,18 +142,18 @@
         .state-thinking .orb-ring-outer {
             border-color: #a855f7;
             border-width: 3px;
-            animation: spinFast 1.5s linear infinite;
+            animation: spinFast 1.2s linear infinite;
             box-shadow: 0 0 60px rgba(168, 85, 247, 0.8);
         }
         .state-thinking .orb-core {
             background: radial-gradient(circle at 30% 30%, #c084fc, #7e22ce 55%, #3b0764 100%);
-            animation: pulseFast 0.8s ease-in-out infinite;
+            animation: pulseFast 0.7s ease-in-out infinite;
         }
 
         .state-speaking .orb-ring-outer {
             border-color: #38bdf8;
             box-shadow: 0 0 70px rgba(56, 189, 248, 0.85);
-            animation: speakWave 0.6s ease-in-out infinite alternate;
+            animation: speakWave 0.55s ease-in-out infinite alternate;
         }
         .state-speaking .orb-core {
             background: radial-gradient(circle at 30% 30%, #7dd3fc, #0284c7 50%, #1d4ed8 100%);
@@ -229,10 +229,10 @@
             </div>
 
             <button id="wakeWordToggleBtn" type="button" onclick="toggleContinuousListening()"
-                class="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-800/70 hover:bg-slate-800 transition text-xs sm:text-sm font-bold"
-                title="تفعيل الاستماع المستمر لكلمة يا سولوم">
-                <span id="wakeWordDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
-                <span id="wakeWordLabel">النداء التلقائي: متوقف</span>
+                class="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 transition text-xs sm:text-sm font-bold"
+                title="تفعيل أو إيقاف النداء التلقائي يا سولوم">
+                <span id="wakeWordDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                <span id="wakeWordLabel">النداء التلقائي: شغال</span>
             </button>
 
             <button type="button" onclick="toggleFullscreen()" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition" title="ملء الشاشة">
@@ -335,8 +335,8 @@
         <!-- CENTER COLUMN: SALOUM AI ORB & LIVE CONVERSATION -->
         <section class="lg:col-span-6 glass-panel rounded-3xl p-5 flex flex-col items-center justify-between relative overflow-hidden order-1 lg:order-2">
             <div class="flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/80 z-10 max-w-full">
-                <span id="stateIndicatorDot" class="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0"></span>
-                <span id="stateStatusText" class="text-xs sm:text-sm font-bold text-cyan-200 truncate">دوس على الأيقون أو فعّل النداء التلقائي</span>
+                <span id="stateIndicatorDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
+                <span id="stateStatusText" class="text-xs sm:text-sm font-bold text-cyan-200 truncate">قول "يا سولوم" أو دوس على الأيقون</span>
             </div>
 
             <div class="my-4 flex flex-col items-center justify-center z-10">
@@ -386,7 +386,7 @@
                         </button>
                     </div>
                     <p id="saloumResponseText" class="text-sm sm:text-base font-semibold text-white leading-relaxed">
-                        أهلاً بيك يا إسلام! دوس على الأيقون أو قولي أمرك مباشرة: "نادي بكييزة" أو "شغل أغنية" أو "شغل أنغامي".
+                        أهلاً بيك يا إسلام! قول "يا سولوم" واطلب أي حاجة: نادي بكييزة، شغل أغنية، شغل أنغامي، أو اسألني أي سؤال.
                     </p>
                 </div>
             </div>
@@ -463,6 +463,9 @@
     <footer class="glass-panel rounded-2xl p-3 flex flex-col md:flex-row items-center gap-3 z-20">
         <div class="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 shrink-0">
             <span class="text-xs text-slate-400 font-bold shrink-0 ml-1">جرب أمر سريع:</span>
+            <button type="button" onclick="runQuickPrompt('إيه الأخبار؟')" class="shrink-0 px-3 py-1.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-200 text-xs font-bold transition">
+                💬 إيه الأخبار؟
+            </button>
             <button type="button" onclick="runQuickPrompt('شغل أغنية')" class="shrink-0 px-3 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-200 text-xs font-bold transition">
                 🎵 شغل أغنية
             </button>
@@ -481,7 +484,7 @@
         </div>
 
         <form onsubmit="handleTextSubmit(event)" class="flex items-center gap-2 w-full">
-            <input id="manualTextInput" type="text" placeholder="اكتب أمرك هنا (مثال: نادي بكييزة، شغل أغنية)..."
+            <input id="manualTextInput" type="text" placeholder="اكتب أمرك أو سؤالك هنا (مثال: نادي بكييزة، شغل أغنية، احكيلي نكتة)..."
                 class="flex-1 bg-slate-900/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-4 py-2 text-sm text-white placeholder-slate-500 outline-none transition">
             <button type="button" onclick="activateManualListening()" class="p-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition shrink-0" title="تكلم الآن">
                 <i class="fa-solid fa-microphone"></i>
@@ -507,8 +510,8 @@
 
             <div class="space-y-4 text-sm">
                 <div>
-                    <label class="block font-bold text-cyan-300 mb-1">مفتاح Gemini API (اختياري للردود المفتوحة)</label>
-                    <input id="settingApiKey" type="password" placeholder="AIzaSy... (اتركه فارغاً للردود المحلية الفورية)"
+                    <label class="block font-bold text-cyan-300 mb-1">مفتاح Gemini API (للردود الذكية والأسئلة)</label>
+                    <input id="settingApiKey" type="password" placeholder="AIzaSy... (اتركه فارغاً للردود المحلية السريعة)"
                         class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white mono-font text-xs">
                 </div>
 
@@ -520,8 +523,8 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-bold text-slate-300 mb-1">سرعة صوت سلوم: <span id="rateVal">1.05</span></label>
-                        <input id="settingRate" type="range" min="0.7" max="1.4" step="0.05" value="1.05"
+                        <label class="block font-bold text-slate-300 mb-1">سرعة صوت سلوم: <span id="rateVal">1.08</span></label>
+                        <input id="settingRate" type="range" min="0.7" max="1.4" step="0.05" value="1.08"
                             oninput="document.getElementById('rateVal').innerText = this.value" class="w-full accent-cyan-400">
                     </div>
                     <div>
@@ -558,13 +561,13 @@
         let config = {
             apiKey: localStorage.getItem('saloum_api_key') || '',
             webhookUrl: localStorage.getItem('saloum_webhook_url') || '',
-            voiceRate: parseFloat(localStorage.getItem('saloum_voice_rate')) || 1.05,
+            voiceRate: parseFloat(localStorage.getItem('saloum_voice_rate')) || 1.08,
             voicePitch: parseFloat(localStorage.getItem('saloum_voice_pitch')) || 1.0
         };
 
         let appState = {
             mode: 'idle',
-            continuousWakeWord: false,
+            continuousWakeWord: true,
             directCommandWindow: false,
             micBlocked: false,
             devices: { light: false, ac: false, cinema: false },
@@ -608,20 +611,22 @@
             } else if (newState === 'thinking') {
                 orb.classList.add('state-thinking');
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-purple-400 animate-pulse shrink-0';
-                label.textContent = statusText || 'سلوم بينفذ أمرك...';
+                label.textContent = statusText || 'سلوم بينفذ حالاً...';
             } else if (newState === 'speaking') {
                 orb.classList.add('state-speaking');
                 eq.classList.add('eq-active');
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse shrink-0';
                 label.textContent = statusText || 'سلوم بيرد عليك...';
             } else {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0';
+                dot.className = appState.continuousWakeWord
+                    ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0'
+                    : 'w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0';
                 if (statusText) {
                     label.textContent = statusText;
                 } else if (appState.directCommandWindow) {
                     label.textContent = 'جاهز للأمر.. قول أمرك دلوقتي (12 ثانية)';
                 } else if (appState.continuousWakeWord) {
-                    label.textContent = 'النداء التلقائي شغال.. قول "يا سولوم"';
+                    label.textContent = 'قول "يا سولوم" أو "يا سلوم" في أي وقت';
                 } else {
                     label.textContent = 'دوس على الأيقون أو فعّل النداء التلقائي';
                 }
@@ -634,7 +639,7 @@
             toast.textContent = msg;
             toast.classList.remove('hidden');
             if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3400);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
         }
 
         // --- WEB AUDIO API ---
@@ -668,37 +673,37 @@
                 const now = audioCtx.currentTime;
                 if (type === 'wake') {
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(523.25, now);
-                    osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.16);
+                    osc.frequency.setValueAtTime(587.33, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
                     gain.gain.setValueAtTime(0.22, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
                     osc.start(now);
-                    osc.stop(now + 0.36);
+                    osc.stop(now + 0.29);
                 } else if (type === 'call') {
                     osc.type = 'triangle';
                     osc.frequency.setValueAtTime(659.25, now);
-                    osc.frequency.setValueAtTime(880, now + 0.14);
-                    osc.frequency.setValueAtTime(1046.5, now + 0.28);
+                    osc.frequency.setValueAtTime(880, now + 0.12);
+                    osc.frequency.setValueAtTime(1046.5, now + 0.24);
                     gain.gain.setValueAtTime(0.28, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
                     osc.start(now);
-                    osc.stop(now + 0.56);
+                    osc.stop(now + 0.52);
                 } else if (type === 'alarm') {
                     osc.type = 'triangle';
                     osc.frequency.setValueAtTime(880, now);
-                    osc.frequency.setValueAtTime(1046.5, now + 0.15);
+                    osc.frequency.setValueAtTime(1046.5, now + 0.14);
                     gain.gain.setValueAtTime(0.3, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
                     osc.start(now);
-                    osc.stop(now + 0.62);
+                    osc.stop(now + 0.58);
                 }
             } catch (e) {}
         }
 
         const TRACK_SCALES = {
-            chill: { name: 'مزيكا رايقة للشقة', artist: 'سلوم Lo-Fi Chill', notes: [261.63, 311.13, 392.00, 466.16, 523.25], tempo: 650 },
-            oriental: { name: 'تقاسيم شرقي هادية', artist: 'سلوم مقام حجاز', notes: [293.66, 311.13, 369.99, 392.00, 440.00, 466.16, 587.33], tempo: 520 },
-            focus: { name: 'موجات تركيز عميق', artist: 'سلوم Deep Focus', notes: [220.00, 261.63, 329.63, 392.00, 493.88], tempo: 800 }
+            chill: { name: 'مزيكا رايقة للشقة', artist: 'سلوم Lo-Fi Chill', notes: [261.63, 311.13, 392.00, 466.16, 523.25], tempo: 620 },
+            oriental: { name: 'تقاسيم شرقي هادية', artist: 'سلوم مقام حجاز', notes: [293.66, 311.13, 369.99, 392.00, 440.00, 466.16, 587.33], tempo: 500 },
+            focus: { name: 'موجات تركيز عميق', artist: 'سلوم Deep Focus', notes: [220.00, 261.63, 329.63, 392.00, 493.88], tempo: 760 }
         };
 
         function playAmbientTrack(trackKey = 'chill') {
@@ -731,14 +736,14 @@
                 osc.frequency.setValueAtTime(noteFreq, now);
 
                 noteGain.gain.setValueAtTime(0.001, now);
-                noteGain.gain.linearRampToValueAtTime(0.25, now + 0.08);
-                noteGain.gain.exponentialRampToValueAtTime(0.001, now + (track.tempo / 1000) * 1.6);
+                noteGain.gain.linearRampToValueAtTime(0.25, now + 0.07);
+                noteGain.gain.exponentialRampToValueAtTime(0.001, now + (track.tempo / 1000) * 1.5);
 
                 osc.connect(noteGain);
                 noteGain.connect(masterGain);
 
                 osc.start(now);
-                osc.stop(now + (track.tempo / 1000) * 1.7);
+                osc.stop(now + (track.tempo / 1000) * 1.6);
                 step++;
             }, track.tempo);
         }
@@ -755,10 +760,10 @@
         function toggleBuiltInMusic() {
             if (appState.musicPlaying) {
                 stopBuiltInMusic();
-                showToast('تم إيقاف الأغنية');
+                showToast('وقفت المزيكا');
             } else {
                 playAmbientTrack(appState.currentTrack);
-                showToast('شغلتلك أغنية/مزيكا رايقة 🎵');
+                showToast('شغلتلك مزيكا رايقة 🎵');
             }
         }
 
@@ -799,7 +804,7 @@
                 if (!document.hidden) {
                     window.open(webUrl, '_blank', 'noopener,noreferrer');
                 }
-            }, 900);
+            }, 800);
         }
 
         function launchYouTubeMusic() {
@@ -839,9 +844,8 @@
 
         function callBakeeza() {
             playChime('call');
-            showToast('🐱 جاري نداء بكييزة...');
-            const msg = "بكييزة! يا بكييزة تعالي هنا يا بسبس!";
-            finishResponse(msg, false);
+            showToast('🐱 بنادي بكييزة...');
+            finishResponse('بكييزة! يا بكييزة تعالي هنا يا بسبس!', false);
             triggerWebhook('CALL_BAKEEZA', {});
         }
 
@@ -888,7 +892,7 @@
             document.getElementById('timerWidget').classList.add('hidden');
         }
 
-        // --- SPEECH RECOGNITION WITH DIRECT COMMAND WINDOW ---
+        // --- FAST SPEECH RECOGNITION & WAKE WORD ---
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         let recognition = null;
         let isRecognizing = false;
@@ -924,7 +928,6 @@
                 .replace(/[إأآا]/g, 'ا')
                 .replace(/ى/g, 'ي')
                 .replace(/ة/g, 'ه')
-                .replace(/و/g, 'و')
                 .replace(/[^\u0600-\u06FF0-9a-zA-Z\s]/g, ' ')
                 .replace(/\s+/g, ' ')
                 .trim()
@@ -1003,7 +1006,6 @@
                 document.getElementById('userSpeechBox').classList.remove('hidden');
                 document.getElementById('userTranscriptText').textContent = spoken;
 
-                // If we are in direct command window (after tapping orb or wake reply), treat final speech as command
                 if (appState.directCommandWindow && finalText.trim()) {
                     clearDirectWindow();
                     const cmd = stripWakeWord(finalText) || finalText.trim();
@@ -1011,7 +1013,6 @@
                     return;
                 }
 
-                // Wake word detection
                 if (hasWakeWord(spoken)) {
                     const cmdAfterWake = stripWakeWord(spoken);
                     if (cmdAfterWake.length > 1 && finalText.trim()) {
@@ -1023,7 +1024,7 @@
                     if (finalText.trim()) {
                         openDirectCommandWindow(12000);
                         playChime('wake');
-                        finishResponse('أيوة يا إسلام؟ قول أمرك.', true);
+                        finishResponse('نعم يا إسلام؟ قول أمرك.', true);
                     }
                 }
             };
@@ -1042,7 +1043,7 @@
                 }
 
                 if (appState.continuousWakeWord || appState.directCommandWindow) {
-                    restartTimeout = setTimeout(() => safeStartRecognition(), 350);
+                    restartTimeout = setTimeout(() => safeStartRecognition(), 180);
                 } else if (appState.mode === 'listening') {
                     setSaloumState('idle');
                 }
@@ -1057,11 +1058,17 @@
                 }
 
                 if (appState.continuousWakeWord || appState.directCommandWindow) {
-                    restartTimeout = setTimeout(() => safeStartRecognition(), 250);
+                    restartTimeout = setTimeout(() => safeStartRecognition(), 150);
                 } else if (appState.mode === 'listening') {
                     setSaloumState('idle');
                 }
             };
+
+            // Auto-start wake word listener on load when allowed
+            window.addEventListener('DOMContentLoaded', () => {
+                updateWakeWordUI();
+                setTimeout(() => safeStartRecognition(), 300);
+            });
         }
 
         async function activateManualListening() {
@@ -1070,20 +1077,20 @@
             openDirectCommandWindow(12000);
 
             if (!recognition) {
-                finishResponse('أيوة يا إسلام؟ اكتب أمرك أو دوس على أي زر سريع تحت.', true);
+                finishResponse('نعم يا إسلام؟ اكتب أمرك أو دوس على أي زر سريع.', true);
                 return;
             }
 
             const ok = await ensureMicStreamIfPossible();
             if (!ok) {
-                finishResponse('أيوة يا إسلام؟ المايك مقفول، قول أو اكتب أمرك.', true);
+                finishResponse('نعم يا إسلام؟ المايك مقفول، قول أو اكتب أمرك.', true);
                 return;
             }
 
-            setSaloumState('listening', 'سامعك يا إسلام.. قول أمرك دلوقتي!');
+            setSaloumState('listening', 'سامعك يا إسلام.. قول أمرك!');
             if (isRecognizing) {
                 try { recognition.stop(); } catch (e) {}
-                setTimeout(() => safeStartRecognition(), 200);
+                setTimeout(() => safeStartRecognition(), 120);
             } else {
                 safeStartRecognition();
             }
@@ -1103,7 +1110,7 @@
                 appState.continuousWakeWord = true;
                 updateWakeWordUI();
                 playChime('wake');
-                showToast('تم تفعيل النداء التلقائي: قول "يا سولوم"');
+                showToast('النداء التلقائي شغال: قول "يا سولوم"');
                 setSaloumState('idle');
                 safeStartRecognition();
             } else {
@@ -1112,7 +1119,7 @@
                 updateWakeWordUI();
                 try { recognition.stop(); } catch (e) {}
                 setSaloumState('idle');
-                showToast('تم إيقاف النداء التلقائي');
+                showToast('وقفت النداء التلقائي');
             }
         }
 
@@ -1131,7 +1138,7 @@
             }
         }
 
-        // --- TEXT-TO-SPEECH ---
+        // --- EGYPTIAN ARABIC TTS ---
         function speakCurrentResponseNow() {
             playChime('wake');
             const text = document.getElementById('saloumResponseText')?.textContent?.trim()
@@ -1148,7 +1155,7 @@
             if (!('speechSynthesis' in window)) {
                 setSaloumState('idle');
                 if ((appState.continuousWakeWord || appState.directCommandWindow) && recognition && !appState.micBlocked) {
-                    restartTimeout = setTimeout(() => safeStartRecognition(), 300);
+                    restartTimeout = setTimeout(() => safeStartRecognition(), 180);
                 }
                 return;
             }
@@ -1171,7 +1178,7 @@
                     finished = true;
                     setSaloumState('idle');
                     if ((appState.continuousWakeWord || appState.directCommandWindow) && recognition && !appState.micBlocked) {
-                        restartTimeout = setTimeout(() => safeStartRecognition(), 300);
+                        restartTimeout = setTimeout(() => safeStartRecognition(), 180);
                     }
                 };
 
@@ -1182,7 +1189,7 @@
                 setSaloumState('speaking');
                 window.speechSynthesis.speak(utterance);
 
-                const approxMs = Math.max(2200, Math.min(10000, text.length * 85));
+                const approxMs = Math.max(1800, Math.min(9000, text.length * 75));
                 setTimeout(() => {
                     if (!finished && appState.mode === 'speaking') onDone();
                 }, approxMs);
@@ -1197,11 +1204,11 @@
             }
             setSaloumState('idle');
             if ((appState.continuousWakeWord || appState.directCommandWindow) && recognition && !appState.micBlocked) {
-                restartTimeout = setTimeout(() => safeStartRecognition(), 250);
+                restartTimeout = setTimeout(() => safeStartRecognition(), 150);
             }
         }
 
-        // --- COMMAND ROUTER ---
+        // --- WIDE EGYPTIAN COMMAND ROUTER & GEMINI AI ---
         function runQuickPrompt(prompt) {
             document.getElementById('userSpeechBox').classList.remove('hidden');
             document.getElementById('userTranscriptText').textContent = prompt;
@@ -1220,10 +1227,10 @@
         }
 
         async function processCommand(commandText) {
-            setSaloumState('thinking', 'سلوم بينفذ أمرك...');
+            setSaloumState('thinking', 'سلوم بينفذ حالاً...');
             const norm = normalizeArabicText(commandText);
 
-            // 1. Call Bakeeza / Bakaiza
+            // 1. Call Bakeeza
             if (norm.includes('بكييزه') || norm.includes('بكيزه') || norm.includes('باكيزه') || norm.includes('باكيزة') || norm.includes('بسبس')) {
                 callBakeeza();
                 return;
@@ -1232,7 +1239,7 @@
             // 2. Anghami
             if (norm.includes('انغامي') || norm.includes('anghami')) {
                 const query = norm.replace(/(شغل|افتح|على|علي|انغامي|anghami)/g, '').trim();
-                finishResponse(query ? `بفتحلك أنغامي على ${query} حالاً.` : 'حاضر، بفتحلك أنغامي دلوقتي.', false);
+                finishResponse(query ? `من عنيا، بفتحلك أنغامي على ${query}.` : 'حاضر، بفتحلك أنغامي دلوقتي.', false);
                 launchAnghami(query);
                 return;
             }
@@ -1245,36 +1252,30 @@
             }
 
             // 4. Stop Music / Song
-            if ((norm.includes('وقف') || norm.includes('اقفل') || norm.includes('اطفي') || norm.includes('اسكت')) &&
-                (norm.includes('اغنيه') || norm.includes('اغاني') || norm.includes('ميوزك') || norm.includes('مزيكا') || norm.includes('موسيقي'))) {
+            if ((norm.includes('وقف') || norm.includes('اقفل') || norm.includes('اطفي') || norm.includes('اسكت') || norm.includes('كفايه')) &&
+                (norm.includes('اغنيه') || norm.includes('اغاني') || norm.includes('ميوزك') || norm.includes('مزيكا') || norm.includes('موسيقي') || norm.includes('تقاسيم') || norm.includes('لو فاي'))) {
                 stopBuiltInMusic();
-                finishResponse('تم، وقفت الأغنية.', false);
+                finishResponse('تمام، وقفت المزيكا.', false);
                 return;
             }
 
-            // 5. Play Song / Music
-            if (norm.includes('اغنيه') || norm.includes('اغاني') || norm.includes('ميوزك') || norm.includes('مزيكا') || norm.includes('موسيقي') || norm.includes('شغل')) {
-                if (norm.includes('سينما')) {
-                    toggleSmartDevice('cinema', true);
-                    toggleSmartDevice('light', false);
-                    finishResponse('فعلتلك وضع السينما وهديت الإضاءة.', false);
-                    return;
-                }
-                const track = norm.includes('شرقي') ? 'oriental' : (norm.includes('تركيز') ? 'focus' : 'chill');
+            // 5. Play Music / Moods
+            if (norm.includes('اغنيه') || norm.includes('اغاني') || norm.includes('ميوزك') || norm.includes('مزيكا') || norm.includes('موسيقي') || norm.includes('تقاسيم') || norm.includes('لو فاي') || norm.includes('تركيز') || (norm.includes('شغل') && !norm.includes('النور') && !norm.includes('التكييف') && !norm.includes('السينما') && !norm.includes('سينما'))) {
+                const track = norm.includes('شرقي') || norm.includes('تقاسيم') ? 'oriental' : (norm.includes('تركيز') ? 'focus' : 'chill');
                 playAmbientTrack(track);
-                showToast('🎵 شغلتلك أغنية/مزيكا رايقة');
-                finishResponse('شغلتلك أغنية رايقة تظبط مود الشقة.', false);
+                showToast('🎵 شغلتلك مزيكا رايقة');
+                finishResponse(track === 'oriental' ? 'شغلتلك تقاسيم شرقي هادية.' : (track === 'focus' ? 'شغلتلك موجات تركيز.' : 'شغلتلك مزيكا لو-فاي رايقة.'), false);
                 return;
             }
 
             // 6. Volume
-            if (norm.includes('علي الصوت') || norm.includes('ارفع الصوت')) {
+            if (norm.includes('علي الصوت') || norm.includes('ارفع الصوت') || norm.includes('زود الصوت')) {
                 adjustVolume(0.2);
                 finishResponse('عليت الصوت شوية.', false);
                 return;
             }
 
-            if (norm.includes('وطي الصوت') || norm.includes('اخفض الصوت')) {
+            if (norm.includes('وطي الصوت') || norm.includes('اخفض الصوت') || norm.includes('نزل الصوت')) {
                 adjustVolume(-0.2);
                 finishResponse('وطيت الصوت حاضر.', false);
                 return;
@@ -1282,7 +1283,7 @@
 
             // 7. Timer
             if (norm.includes('تايمر') || norm.includes('مؤقت') || norm.includes('منبه')) {
-                if (norm.includes('الغ') || norm.includes('وقف')) {
+                if (norm.includes('الغ') || norm.includes('وقف') || norm.includes('الغي')) {
                     stopTimer();
                     finishResponse('لغيت التايمر حاضر.', false);
                     return;
@@ -1290,6 +1291,10 @@
                 const numMatch = norm.match(/(\d+)/);
                 let seconds = 120;
                 if (norm.includes('دقيقتين')) seconds = 120;
+                else if (norm.includes('دقيقه') || norm.includes('دقيقة')) seconds = 60;
+                else if (norm.includes('خمس دقايق') || norm.includes('5 دقايق')) seconds = 300;
+                else if (norm.includes('عشر دقايق') || norm.includes('10 دقايق')) seconds = 600;
+                else if (norm.includes('ربع ساعه')) seconds = 900;
                 else if (norm.includes('نص ساعه')) seconds = 1800;
                 else if (numMatch) {
                     const val = parseInt(numMatch[1], 10);
@@ -1297,51 +1302,64 @@
                 }
                 const labelText = seconds < 60 ? `${seconds} ثانية` : `${Math.max(1, Math.round(seconds / 60))} دقيقة`;
                 startCountdownTimer(seconds, `مؤقت (${labelText})`);
-                finishResponse(`تمام يا إسلام، ظبطتلك التايمر على ${labelText}.`, false);
+                finishResponse(`ظبطتلك التايمر على ${labelText}.`, false);
                 return;
             }
 
             // 8. Smart Devices
-            if (norm.includes('النور') || norm.includes('الاضاءه')) {
-                const turnOff = norm.includes('اقفل') || norm.includes('اطفي');
+            if (norm.includes('النور') || norm.includes('الاضاءه') || norm.includes('لمبه')) {
+                const turnOff = norm.includes('اقفل') || norm.includes('اطفي') || norm.includes('طفي');
                 toggleSmartDevice('light', !turnOff);
                 finishResponse(!turnOff ? 'نورتلك إضاءة الصالة.' : 'قفلت إضاءة الصالة.', false);
                 return;
             }
 
             if (norm.includes('التكييف') || norm.includes('تكييف')) {
-                const turnOff = norm.includes('اقفل') || norm.includes('اطفي');
+                const turnOff = norm.includes('اقفل') || norm.includes('اطفي') || norm.includes('طفي');
                 toggleSmartDevice('ac', !turnOff);
-                finishResponse(!turnOff ? 'شغلتلك التكييف على ٢٢ درجة.' : 'قفلت التكييف.', false);
+                finishResponse(!turnOff ? 'شغلتلك التكييف على 22 درجة.' : 'قفلت التكييف.', false);
                 return;
             }
 
             if (norm.includes('السينما') || norm.includes('سينما')) {
-                const turnOff = norm.includes('اقفل') || norm.includes('الغ');
+                const turnOff = norm.includes('اقفل') || norm.includes('الغ') || norm.includes('الغي') || norm.includes('اطفي');
                 toggleSmartDevice('cinema', !turnOff);
                 if (!turnOff) toggleSmartDevice('light', false);
-                finishResponse(!turnOff ? 'فعلتلك وضع السينما.' : 'رجعت الشقة للوضع العادي.', false);
+                finishResponse(!turnOff ? 'فعلتلك وضع السينما وهديت النور.' : 'رجعت الشقة للوضع العادي.', false);
                 return;
             }
 
-            try {
-                const aiReply = await askGeminiSaloum(commandText);
-                finishResponse(aiReply, false);
-            } catch (err) {
-                finishResponse(buildSmartLocalFallback(norm), false);
-            }
-        }
-
-        function buildSmartLocalFallback(normText) {
-            if (normText.includes('الساعه') || normText.includes('الوقت')) {
+            // 9. Time & Quick Egyptian Chat
+            if (norm.includes('الساعه') || norm.includes('الوقت') || norm.includes('الساعة')) {
                 const clock = document.getElementById('liveClock')?.textContent || '';
                 const ampm = document.getElementById('liveAmPm')?.textContent || '';
-                return `الساعه دلوقتي ${clock} ${ampm} يا إسلام.`;
+                finishResponse(`الساعة دلوقتي ${clock} ${ampm} يا إسلام.`, true);
+                return;
             }
+
+            // 10. Ask Gemini API directly when configured
+            if (config.apiKey || DEFAULT_ENV_API_KEY) {
+                try {
+                    const aiReply = await askGeminiSaloum(commandText);
+                    finishResponse(aiReply, true);
+                    return;
+                } catch (err) {
+                    finishResponse(`حصلت مشكلة في اتصال Gemini (${err.message || 'تحقق من المفتاح أو النت'}).`, true);
+                    return;
+                }
+            }
+
+            finishResponse(buildEgyptianLocalReply(norm), true);
+        }
+
+        function buildEgyptianLocalReply(normText) {
             if (normText.includes('ازيك') || normText.includes('عامل ايه') || normText.includes('اخبارك') || normText.includes('ايه الاخبار')) {
-                return 'الحمد لله يا إسلام زي الفل ومصحصحلك. تحب أعملك إيه دلوقتي؟';
+                return 'تمام يا إسلام زي الفل، قولي أعملك إيه دلوقتي؟';
             }
-            return 'أنا معاك يا إسلام! قول أو اختار: نادي بكييزة، شغل أغنية، شغل أنغامي، أو ظبط تايمر.';
+            if (normText.includes('شكرا') || normText.includes('متشكر') || normText.includes('تسلم')) {
+                return 'على إيه يا إسلام، في خدمتك دايماً.';
+            }
+            return 'حط مفتاح Gemini في الإعدادات عشان أجاوبك على أي سؤال مفتوح، أو قولي أمر زي: نادي بكييزة، شغل مزيكا، أو ظبط تايمر.';
         }
 
         function finishResponse(text, keepDirectWindow = false) {
@@ -1355,13 +1373,13 @@
         }
 
         async function askGeminiSaloum(userPrompt) {
-            const activeKey = config.apiKey || DEFAULT_ENV_API_KEY;
-            if (!activeKey) throw new Error('No API Key');
+            const activeKey = (config.apiKey || DEFAULT_ENV_API_KEY).trim();
+            if (!activeKey) throw new Error('مفيش مفتاح API');
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(activeKey)}`;
 
-            const systemPrompt = `أنت "سلوم" (Saloum)، مساعد منزلي ذكي شغال على تابلت في شقة إسلام طارق في القاهرة.
-اتكلم بالعامية المصرية الطبيعية، خفيفة الدم، الودودة، والمختصرة جداً (جملتين بالكتير علشان ردك هيتنطق بالصوت).
-متستخدمش رموز تعبيرية كتير أو علامات تنسيق معقدة علشان النطق الصوتي يكون سلس.`;
+            const systemPrompt = `أنت "سلوم"، مساعد صوتي ذكي شغال في شقة إسلام طارق في القاهرة.
+رد دايماً باللهجة المصرية اليومية الطبيعية الخفيفة والواضحة، وبشكل مختصر جداً (جملة أو جملتين بالكتير لأن الرد هيتنطق بالصوت).
+بلاش أي فصحى ثقيلة أو رموز إيموجي أو علامات تنسيق زي النجوم والشرط عشان النطق الصوتي يطلع طبيعي وسريع.`;
 
             const payload = {
                 contents: [{ parts: [{ text: userPrompt }] }],
@@ -1373,11 +1391,13 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
-            if (!response.ok) throw new Error('API Error');
             const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data?.error?.message || `HTTP ${response.status}`);
+            }
             const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (!replyText) throw new Error('Empty Reply');
-            return replyText.replace(/[*#_`]/g, '').trim();
+            if (!replyText) throw new Error('رد فاضي من Gemini');
+            return replyText.replace(/[*#_`~]/g, '').trim();
         }
 
         function openSettings() {
@@ -1406,7 +1426,7 @@
             localStorage.setItem('saloum_voice_pitch', config.voicePitch);
 
             closeSettings();
-            showToast('تم حفظ إعدادات سلوم بنجاح ✅');
+            showToast('تم حفظ إعدادات سلوم ✅');
         }
 
         function toggleFullscreen() {
