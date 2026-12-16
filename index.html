@@ -580,6 +580,7 @@
                 <div>
                     <label class="block font-bold text-cyan-300 mb-1">محرك الصوت</label>
                     <select id="settingTtsEngine" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-xs">
+                        <option value="piper">سيرفر Piper المحلي (192.168.1.44:5050) ← بديل صوت الجهاز</option>
                         <option value="auto">تلقائي: صوت الجهاز الفوري ← Gemini Audio ← OpenAI Speech</option>
                         <option value="device">صوت الجهاز الفوري (أسرع رد بدون تأخير)</option>
                         <option value="gemini">Gemini Audio أولاً (مع بديل صوت الجهاز)</option>
@@ -647,8 +648,8 @@
                 </div>
 
                 <div>
-                    <label class="block font-bold text-emerald-300 mb-1">عنوان جهاز محلي على الواي فاي (LAN URL)</label>
-                    <input id="settingLanUrl" type="url" placeholder="http://192.168.1.50:8123"
+                    <label class="block font-bold text-emerald-300 mb-1">عنوان سيرفر Piper / جهاز محلي على الواي فاي (LAN URL)</label>
+                    <input id="settingLanUrl" type="url" placeholder="http://192.168.1.44:5050"
                         class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white mono-font text-xs">
                 </div>
 
@@ -692,13 +693,15 @@
         }
 
         const DEFAULT_ENV_API_KEY = ""; // حط المفتاح من الإعدادات، وماتكتبوش هنا
+        const DEFAULT_PIPER_LAN_URL = "http://192.168.1.44:5050";
+
         let config = {
             userName: localStorage.getItem('saloum_user_name') || 'إسلام',
             apiKey: localStorage.getItem('saloum_api_key') || DEFAULT_ENV_API_KEY,
             openaiApiKey: localStorage.getItem('saloum_openai_api_key') || '',
-            ttsEngine: localStorage.getItem('saloum_tts_engine') || 'auto',
+            ttsEngine: localStorage.getItem('saloum_tts_engine') || 'piper',
             webhookUrl: localStorage.getItem('saloum_webhook_url') || '',
-            lanUrl: localStorage.getItem('saloum_lan_url') || '',
+            lanUrl: localStorage.getItem('saloum_lan_url') || DEFAULT_PIPER_LAN_URL,
             voiceRate: parseFloat(localStorage.getItem('saloum_voice_rate')) || 0.98,
             voicePitch: parseFloat(localStorage.getItem('saloum_voice_pitch')) || 1.00,
             geminiVoice: localStorage.getItem('saloum_gemini_voice') || 'Kore',
@@ -1891,6 +1894,31 @@
             return voiceAudioEl;
         }
 
+        function getPiperBaseUrl() {
+            const raw = (config.lanUrl || DEFAULT_PIPER_LAN_URL || '').trim();
+            return raw.replace(/\/+$/, '');
+        }
+
+        async function trySpeakWithPiperServer(spokenText) {
+            const baseUrl = getPiperBaseUrl();
+            if (!baseUrl) return false;
+            try {
+                const resp = await fetch(`${baseUrl}/tts`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+                    signal: AbortSignal.timeout(8000),
+                    body: JSON.stringify({ text: spokenText })
+                });
+                if (!resp.ok) return false;
+                const blob = await resp.blob();
+                if (!blob || blob.size < 64) return false;
+                await playAudioBlobAndWait(blob, 30000);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
         function pcm16ToWavBlob(base64Pcm, sampleRate = 24000) {
             const binary = atob(base64Pcm);
             const pcmBytes = new Uint8Array(binary.length);
@@ -1985,7 +2013,6 @@
             const cacheKey = `${voiceName}|${spokenText}`;
             if (voiceCache.has(cacheKey)) return voiceCache.get(cacheKey);
 
-            // موديل واحد وصوت واحد دايماً. لو الطلب فشل بنعيده بنفس الصوت
             for (let attempt = 0; attempt < 2 && !speechAborted; attempt++) {
                 try {
                     const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent', {
@@ -2033,10 +2060,14 @@
             return true;
         }
 
-        // نجهز "نعم؟" من بدري عشان يرد على النداء فوراً
         function prefetchWakeReply() {
+            const wakePhrase = cleanSpeechText(`نعم يا ${config.userName}؟ عايز إيه؟`);
+            if (config.ttsEngine === 'piper') {
+                trySpeakWithPiperServer(wakePhrase).catch(() => {});
+                return;
+            }
             if (config.apiKey && ['auto', 'gemini'].includes(config.ttsEngine)) {
-                fetchGeminiVoice(cleanSpeechText(`نعم يا ${config.userName}؟ عايز إيه؟`));
+                fetchGeminiVoice(wakePhrase);
             }
         }
         window.addEventListener('DOMContentLoaded', () => setTimeout(prefetchWakeReply, 500));
@@ -2380,7 +2411,6 @@
                 document.getElementById('userSpeechBox').classList.remove('hidden');
                 document.getElementById('userTranscriptText').textContent = spoken;
 
-                // بعد النداء بنستنى لحد ما الكلام يقف، عشان الأمر يوصل كامل
                 if (appState.mode !== 'speaking' && (wakePending || hasWakeWord(spoken))) {
                     if (!wakePending) {
                         wakePending = { finals: '', interim: '', timer: null };
@@ -2438,7 +2468,6 @@
             };
         }
 
-        // Continuous watchdog so speech and mic never stall permanently
         setInterval(() => {
             if (appState.mode === 'speaking') {
                 const audioBusy = voiceAudioEl && !voiceAudioEl.paused && !voiceAudioEl.ended;
@@ -2539,7 +2568,6 @@
 
         function resumeListeningAfterSpeech() {
             clearSpeechWatchdog();
-            // نرمي اللي المايك سمعه من صوت سلوم نفسه
             if (appState.mode === 'speaking' && recognition && isRecognizing) {
                 try { recognition.abort(); } catch (e) {}
             }
@@ -2648,6 +2676,25 @@
             setSaloumState('speaking');
             if (appState.continuousWakeWord) safeStartRecognition();
 
+            if (config.ttsEngine === 'piper') {
+                cloudSpeechPending = true;
+                let spokePiper = false;
+                try {
+                    spokePiper = await trySpeakWithPiperServer(text);
+                } finally {
+                    if (gen === speechGen) cloudSpeechPending = false;
+                }
+                if (gen !== speechGen) return;
+                if (spokePiper) {
+                    resumeListeningAfterSpeech();
+                    return;
+                }
+                await speakWithDeviceSynth(text);
+                if (gen !== speechGen) return;
+                resumeListeningAfterSpeech();
+                return;
+            }
+
             if (config.ttsEngine === 'device') {
                 const okDevice = await speakWithDeviceSynth(text);
                 if (gen !== speechGen) return;
@@ -2660,12 +2707,12 @@
             let spokeCloud = false;
             cloudSpeechPending = true;
             try {
-            if (config.ttsEngine === 'gemini' || config.ttsEngine === 'auto') {
-                spokeCloud = await trySpeakWithGeminiAudio(text);
-            }
-            if (!spokeCloud && gen === speechGen && (config.ttsEngine === 'openai' || (config.ttsEngine === 'auto' && !config.apiKey))) {
-                spokeCloud = await trySpeakWithOpenAiAudio(text);
-            }
+                if (config.ttsEngine === 'gemini' || config.ttsEngine === 'auto') {
+                    spokeCloud = await trySpeakWithGeminiAudio(text);
+                }
+                if (!spokeCloud && gen === speechGen && (config.ttsEngine === 'openai' || (config.ttsEngine === 'auto' && !config.apiKey))) {
+                    spokeCloud = await trySpeakWithOpenAiAudio(text);
+                }
             } finally {
                 if (gen === speechGen) cloudSpeechPending = false;
             }
@@ -2675,7 +2722,6 @@
                 return;
             }
 
-            // طول ما فيه مفتاح Gemini، مابنبدلش لصوت تاني أبداً
             const voiceLocked = config.apiKey && ['auto', 'gemini'].includes(config.ttsEngine);
             if (voiceLocked) {
                 showToast('الصوت مش متاح دلوقتي، الرد مكتوب قدامك');
@@ -2840,7 +2886,6 @@
                 return;
             }
 
-            // 1. Continue / Resume Song
             const isResume = ['كمل', 'كملي', 'resume'].includes(norm) ||
                 (/(^| )(كمل|كملي|resume)( |$)/.test(norm) && /اغنيه|اغاني|تراك|مزيكا|ميوزك|موسيقي|music|song/.test(norm));
             if (isResume) {
@@ -2849,7 +2894,6 @@
                 return;
             }
 
-            // 2. Stop Song
             if ((norm.includes('وقف') || norm.includes('وقفي') || norm.includes('اقفل') || norm.includes('اطفي') || norm.includes('stop')) &&
                 (norm.includes('اغنيه') || norm.includes('اغاني') || norm.includes('تراك') || norm.includes('ميوزك') || norm.includes('مزيكا') || norm.includes('موسيقي') || norm.includes('تقاسيم') || norm.includes('لو فاي') || norm.includes('music'))) {
                 stopAllMusic(true, true);
@@ -2857,13 +2901,11 @@
                 return;
             }
 
-            // 3. Call Bakeeza
             if (norm.includes('بكييزه') || norm.includes('بكيزه') || norm.includes('باكيزه') || norm.includes('باكيزة') || norm.includes('بسبس') || norm.includes('bakeeza')) {
                 callBakeeza();
                 return;
             }
 
-            // 4. Anghami Direct Search / Launch
             if (norm.includes('انغامي') || norm.includes('anghami')) {
                 const songQuery = commandText
                     .replace(/(شغل|شغلي|افتح|افتحي|على|علي|اغنيه|أغنية|في|بـ|انغامي|play|song|on|anghami)/gi, ' ')
@@ -2880,7 +2922,6 @@
                 return;
             }
 
-            // 5. YouTube Launch / Search
             if (norm.includes('يوتيوب') || norm.includes('youtube')) {
                 const ytQuery = commandText
                     .replace(/(شغل|شغلي|افتح|افتحي|على|علي|فيديو|في|يوتيوب|open|play|youtube)/gi, ' ')
@@ -2897,7 +2938,6 @@
                 return;
             }
 
-            // 6. TV Control
             if (norm.includes('التليفزيون') || norm.includes('تليفزيون') || norm.includes('التلفزيون') || norm.includes('تلفزيون') || /\btv\b/i.test(norm)) {
                 const turnOff = norm.includes('اقفل') || norm.includes('اطفي') || norm.includes('طفي') || norm.includes('off');
                 toggleSmartDevice('tv', !turnOff);
@@ -2909,7 +2949,6 @@
                 return;
             }
 
-            // Alarm (clock time) and timer (duration)
             const isAlarmWord = /منبه|صحيني|alarm/.test(norm);
             if (isAlarmWord && !/(^| )بعد /.test(norm)) {
                 if (/(^| )(الغ|الغي|وقف|وقفي|اقفل|اطفي|cancel)/.test(norm)) {
@@ -2944,7 +2983,6 @@
                 return;
             }
 
-            // Smart Devices (skipped when the user is clearly asking for a song)
             const wantsSong = /اغنيه|اغاني|تراك|مزيكا|ميوزك|موسيقي|music|song/.test(norm);
             if (!wantsSong && (norm.includes('النور') || norm.includes('الاضاءه') || norm.includes('لمبه') || norm.includes('light'))) {
                 const turnOff = norm.includes('اقفل') || norm.includes('اطفي') || norm.includes('طفي') || norm.includes('off');
@@ -2968,7 +3006,6 @@
                 return;
             }
 
-            // 7. Next / Previous Song
             if (norm.includes('الاغنيه اللي بعدها') || norm.includes('الاغنيه الجايه') || norm.includes('التراك اللي بعده') || hasPhrase(norm, 'التالي') || hasPhrase(norm, 'next')) {
                 playNextSong();
                 finishResponse('شغلت اللي بعده.', false, commandText);
@@ -2981,7 +3018,6 @@
                 return;
             }
 
-            // 8. Search & Play Song / Track
             const isMediaSearchOrPlay =
                 /دور\s*(لي|لى)?\s*على|ابحث\s*(لي|لى)?\s*عن|اغنيه|أغنية|اغاني|أغاني|تراك|track|فيروز|fairuz|ارجي|آرجي|قران|قرآن|مزيكا|ميوزك|موسيقي|تقاسيم|لو\s*فاي|تركيز|music/i.test(norm) ||
                 (norm.includes('شغل') && !norm.includes('النور') && !norm.includes('التكييف') && !norm.includes('السينما') && !norm.includes('سينما') && !norm.includes('التليفزيون'));
@@ -3006,7 +3042,6 @@
                 return;
             }
 
-            // 9. Volume
             if (norm.includes('علي الصوت') || norm.includes('ارفع الصوت') || norm.includes('زود الصوت') || norm.includes('volume up')) {
                 adjustVolume(0.2);
                 finishResponse('عليت الصوت.', false, commandText);
@@ -3019,7 +3054,6 @@
                 return;
             }
 
-            // 12. Exact Date / Time
             if (norm.includes('التاريخ') || norm.includes('النهارده كام') || norm.includes('اليوم كام') || norm.includes('what date')) {
                 finishResponse(
                     isEnglishQuery ? `Today is ${dt.dateEn}.` : `النهاردة ${dt.dateAr} يا ${config.userName}.`,
@@ -3047,7 +3081,6 @@
                 return;
             }
 
-            // 13. AI Chat Reply (Gemini or OpenAI)
             if (config.apiKey || config.openaiApiKey) {
                 try {
                     const aiReply = await askAiSaloum(commandText, dt);
@@ -3229,7 +3262,6 @@
                         const calls = (data?.candidates?.[0]?.content?.parts || []).filter(p => p.functionCall);
                         if (calls.length) {
                             const results = [];
-                            // actions may already have happened, so never retry them on another model
                             for (const c of calls) results.push(await runSaloumTool(c.functionCall).catch(() => 'في خطوة ماعرفتش أنفذها.'));
                             return results.join(' ');
                         }
@@ -3268,7 +3300,7 @@
         function openSettings() {
             populateVoiceSelectOptions();
             document.getElementById('settingUserName').value = config.userName;
-            document.getElementById('settingTtsEngine').value = config.ttsEngine || 'auto';
+            document.getElementById('settingTtsEngine').value = config.ttsEngine || 'piper';
             document.getElementById('settingGeminiVoice').value = config.geminiVoice || 'Kore';
             document.getElementById('settingOpenaiVoice').value = config.openaiVoice || 'coral';
             document.getElementById('settingVoiceName').value = config.preferredVoiceName || 'AUTO_HUMAN_BEST';
@@ -3277,7 +3309,7 @@
             document.getElementById('settingWebhookUrl').value = config.webhookUrl;
             document.getElementById('settingYoutubeKey').value = config.youtubeKey;
             document.getElementById('settingAdhan').checked = config.adhan;
-            document.getElementById('settingLanUrl').value = config.lanUrl;
+            document.getElementById('settingLanUrl').value = config.lanUrl || DEFAULT_PIPER_LAN_URL;
             document.getElementById('settingRate').value = config.voiceRate;
             document.getElementById('settingPitch').value = config.voicePitch;
             document.getElementById('rateVal').innerText = config.voiceRate;
@@ -3291,14 +3323,14 @@
 
         function saveSettings() {
             config.userName = (document.getElementById('settingUserName').value || 'إسلام').trim();
-            config.ttsEngine = document.getElementById('settingTtsEngine').value || 'auto';
+            config.ttsEngine = document.getElementById('settingTtsEngine').value || 'piper';
             config.geminiVoice = document.getElementById('settingGeminiVoice').value || 'Kore';
             config.openaiVoice = document.getElementById('settingOpenaiVoice').value || 'coral';
             config.preferredVoiceName = document.getElementById('settingVoiceName').value || 'AUTO_HUMAN_BEST';
             config.apiKey = document.getElementById('settingApiKey').value.trim();
             config.openaiApiKey = document.getElementById('settingOpenaiApiKey').value.trim();
             config.webhookUrl = document.getElementById('settingWebhookUrl').value.trim();
-            config.lanUrl = document.getElementById('settingLanUrl').value.trim();
+            config.lanUrl = (document.getElementById('settingLanUrl').value || DEFAULT_PIPER_LAN_URL).trim();
             config.voiceRate = parseFloat(document.getElementById('settingRate').value);
             config.voicePitch = parseFloat(document.getElementById('settingPitch').value);
 
@@ -3321,7 +3353,7 @@
             closeSettings();
             prefetchWakeReply();
             if (location.protocol === 'https:' && /^http:/i.test(config.lanUrl)) {
-                showToast('اتحفظ، بس المتصفح هيمنع عنوان http من صفحة https. استخدم رابط https أو الـ Webhook');
+                showToast('اتحفظ، بس المتصفح هيمنع عنوان http من صفحة https. افتح الصفحة عبر http أو استخدم https');
             } else {
                 showToast('تم حفظ الإعدادات');
             }
