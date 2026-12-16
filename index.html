@@ -358,7 +358,7 @@
         <section class="lg:col-span-6 glass-panel rounded-3xl p-5 flex flex-col items-center justify-between relative overflow-hidden order-1 lg:order-2">
             <div class="flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/80 z-10 max-w-full">
                 <span id="stateIndicatorDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
-                <span id="stateStatusText" class="text-xs sm:text-sm font-bold text-cyan-200 truncate">قول "يا سولوم دور لي على أغنية..." أو دوس على الأيقون</span>
+                <span id="stateStatusText" class="text-xs sm:text-sm font-bold text-cyan-200 truncate">قول "يا سولوم" في أي وقت والأغنية هتفضل شغالة</span>
             </div>
 
             <div class="my-4 flex flex-col items-center justify-center z-10">
@@ -408,7 +408,7 @@
                         </button>
                     </div>
                     <p id="saloumResponseText" class="text-sm sm:text-base font-semibold text-white leading-relaxed">
-                        أهلاً بيك يا إسلام! بصوت مصري طبيعي ثابت وببحثلك وأشغلك أي أغنية أو تراك زي فيروز أو آرجى جوه سلوم على طول. قول لي: دور لي على أغنية كذا فيروز، أو شغل تراك آرجى، أو اسألني أي حاجة.
+                        أهلاً بيك يا إسلام! صوتي دلوقتي صوت بشري طبيعي من جهازك، ولما أشغلك أغنية أو تراك هتفضل شغالة في الخلفية حتى لو ناديت عليّ أو اتكلمت معاك.
                     </p>
                 </div>
             </div>
@@ -582,9 +582,9 @@
                 </div>
 
                 <div>
-                    <label class="block font-bold text-cyan-300 mb-1">تثبيت الصوت المصري البشري المفضل</label>
+                    <label class="block font-bold text-cyan-300 mb-1">اختيار صوت بشري حقيقي من الجهاز (ست أو راجل)</label>
                     <select id="settingVoiceName" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-xs">
-                        <option value="AUTO_EG_BEST">تلقائي — أفضل صوت مصري طبيعي</option>
+                        <option value="AUTO_HUMAN_BEST">تلقائي — أفضل صوت بشري طبيعي متاح</option>
                     </select>
                 </div>
 
@@ -608,13 +608,13 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-bold text-slate-300 mb-1">سرعة الصوت: <span id="rateVal">0.94</span></label>
-                        <input id="settingRate" type="range" min="0.7" max="1.35" step="0.02" value="0.94"
+                        <label class="block font-bold text-slate-300 mb-1">سرعة الكلام: <span id="rateVal">0.95</span></label>
+                        <input id="settingRate" type="range" min="0.75" max="1.25" step="0.01" value="0.95"
                             oninput="document.getElementById('rateVal').innerText = this.value" class="w-full accent-cyan-400">
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-300 mb-1">نبرة الصوت: <span id="pitchVal">0.98</span></label>
-                        <input id="settingPitch" type="range" min="0.7" max="1.25" step="0.02" value="0.98"
+                        <label class="block font-bold text-slate-300 mb-1">طبقة الصوت: <span id="pitchVal">0.96</span></label>
+                        <input id="settingPitch" type="range" min="0.75" max="1.2" step="0.01" value="0.96"
                             oninput="document.getElementById('pitchVal').innerText = this.value" class="w-full accent-purple-400">
                     </div>
                 </div>
@@ -651,9 +651,9 @@
             apiKey: localStorage.getItem('saloum_api_key') || DEFAULT_ENV_API_KEY,
             webhookUrl: localStorage.getItem('saloum_webhook_url') || '',
             lanUrl: localStorage.getItem('saloum_lan_url') || '',
-            voiceRate: parseFloat(localStorage.getItem('saloum_voice_rate')) || 0.94,
-            voicePitch: parseFloat(localStorage.getItem('saloum_voice_pitch')) || 0.98,
-            preferredVoiceName: localStorage.getItem('saloum_preferred_voice_name') || 'AUTO_EG_BEST',
+            voiceRate: parseFloat(localStorage.getItem('saloum_voice_rate')) || 0.95,
+            voicePitch: parseFloat(localStorage.getItem('saloum_voice_pitch')) || 0.96,
+            preferredVoiceName: localStorage.getItem('saloum_preferred_voice_name') || 'AUTO_HUMAN_BEST',
             langMode: localStorage.getItem('saloum_lang_mode') || 'ar',
             keepScreenAwake: localStorage.getItem('saloum_keep_awake') !== 'false'
         };
@@ -865,7 +865,7 @@
                 } else if (appState.directCommandWindow) {
                     label.textContent = 'جاهز للأمر.. قول أمرك دلوقتي (12 ثانية)';
                 } else if (appState.continuousWakeWord) {
-                    label.textContent = 'قول "يا سولوم دور لي على أغنية..." أو "شغل تراك..."';
+                    label.textContent = 'قول "يا سولوم" في أي وقت والأغنية هتفضل شغالة';
                 } else {
                     label.textContent = 'دوس على الأيقون أو فعّل النداء التلقائي';
                 }
@@ -935,7 +935,7 @@
             audio.play().catch(() => showToast('تعذر تشغيل التسجيل'));
         }
 
-        // --- WEB AUDIO API & SMART SONG / TRACK SEARCH & PLAY (UP TO 100 TRACKS) ---
+        // --- DEDICATED MUSIC PLAYBACK CHANNEL (NEVER STOPPED BY SALOUM SPEECH) ---
         let audioCtx = null;
         let musicInterval = null;
         let masterGain = null;
@@ -993,29 +993,29 @@
                 const now = audioCtx.currentTime;
                 if (type === 'wake') {
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(587.33, now);
-                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
-                    gain.gain.setValueAtTime(0.22, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.12);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
                     osc.start(now);
-                    osc.stop(now + 0.29);
+                    osc.stop(now + 0.25);
                 } else if (type === 'call') {
                     osc.type = 'triangle';
                     osc.frequency.setValueAtTime(659.25, now);
                     osc.frequency.setValueAtTime(880, now + 0.12);
                     osc.frequency.setValueAtTime(1046.5, now + 0.24);
-                    gain.gain.setValueAtTime(0.28, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
                     osc.start(now);
-                    osc.stop(now + 0.52);
+                    osc.stop(now + 0.48);
                 } else if (type === 'alarm') {
                     osc.type = 'triangle';
                     osc.frequency.setValueAtTime(880, now);
                     osc.frequency.setValueAtTime(1046.5, now + 0.14);
-                    gain.gain.setValueAtTime(0.3, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
                     osc.start(now);
-                    osc.stop(now + 0.58);
+                    osc.stop(now + 0.52);
                 }
             } catch (e) {}
         }
@@ -1040,6 +1040,17 @@
                 try { songAudioElement.pause(); } catch (e) {}
             }
             if (updateUI) updateMusicUI();
+        }
+
+        function ensureMusicKeepsPlaying() {
+            if (!appState.musicPlaying) return;
+            if (appState.musicSourceType === 'track' && songAudioElement && songAudioElement.src) {
+                if (songAudioElement.paused) {
+                    songAudioElement.play().catch(() => {});
+                }
+            } else if (appState.musicSourceType === 'ambient') {
+                initAudioContext();
+            }
         }
 
         function playAmbientTrack(trackKey = 'chill') {
@@ -1479,7 +1490,7 @@
             document.getElementById('timerWidget').classList.add('hidden');
         }
 
-        // --- EGYPTIAN HUMAN VOICE LOCK & CLEAN SPEECH ---
+        // --- REAL HUMAN DEVICE VOICE (MALE OR FEMALE, NEVER INTERRUPTS MUSIC) ---
         function detectPreferredLanguage(text) {
             if (config.langMode === 'ar') return 'ar-EG';
             if (config.langMode === 'en') return 'en-US';
@@ -1500,12 +1511,12 @@
             const select = document.getElementById('settingVoiceName');
             if (!select || !('speechSynthesis' in window)) return;
             const voices = window.speechSynthesis.getVoices() || [];
-            const currentSaved = config.preferredVoiceName || 'AUTO_EG_BEST';
+            const currentSaved = config.preferredVoiceName || 'AUTO_HUMAN_BEST';
 
             select.innerHTML = '';
             const autoOpt = document.createElement('option');
-            autoOpt.value = 'AUTO_EG_BEST';
-            autoOpt.textContent = 'تلقائي — أفضل صوت مصري طبيعي';
+            autoOpt.value = 'AUTO_HUMAN_BEST';
+            autoOpt.textContent = 'تلقائي — أفضل صوت بشري طبيعي متاح';
             select.appendChild(autoOpt);
 
             const seenNames = new Set();
@@ -1521,34 +1532,35 @@
             if (Array.from(select.options).some(o => o.value === currentSaved)) {
                 select.value = currentSaved;
             } else {
-                select.value = 'AUTO_EG_BEST';
+                select.value = 'AUTO_HUMAN_BEST';
             }
         }
 
-        function scoreEgyptianHumanVoice(voice, targetLang) {
+        function scoreRealHumanVoice(voice, targetLang) {
             if (!voice) return -999;
             const name = (voice.name || '').toLowerCase();
             const lang = (voice.lang || '').toLowerCase();
             let score = 0;
 
             if (targetLang === 'en-US') {
-                if (lang.startsWith('en-us') || lang.startsWith('en-gb')) score += 35;
-                else if (lang.startsWith('en')) score += 20;
+                if (lang.startsWith('en-us') || lang.startsWith('en-gb')) score += 45;
+                else if (lang.startsWith('en')) score += 25;
                 else score -= 35;
             } else {
-                if (lang === 'ar-eg' || lang.startsWith('ar-eg')) score += 80;
-                else if (lang.startsWith('ar')) score += 45;
+                if (lang === 'ar-eg' || lang.startsWith('ar-eg')) score += 85;
+                else if (lang.startsWith('ar')) score += 50;
                 else score -= 60;
             }
 
-            if (/egypt|cairo|natural|neural|enhanced|premium|wavenet|studio|siri|tarik|salma|hoda/i.test(name)) {
+            // Real human voices available on OS/browsers (male or female)
+            if (/natural|neural|enhanced|premium|wavenet|studio|siri|tarik|salma|hoda|naayf|zeina|maged|tariq|layla|mariam|samantha|daniel|alex|google/i.test(name)) {
                 score += 45;
             }
             if (voice.localService) {
                 score += 12;
             }
             if (/espeak|compact|robot|lo-fi|basic/i.test(name)) {
-                score -= 30;
+                score -= 35;
             }
             return score;
         }
@@ -1558,21 +1570,21 @@
             const voices = window.speechSynthesis.getVoices() || [];
             if (!voices.length) return null;
 
-            if (config.preferredVoiceName && config.preferredVoiceName !== 'AUTO_EG_BEST') {
+            if (config.preferredVoiceName && config.preferredVoiceName !== 'AUTO_HUMAN_BEST') {
                 const locked = voices.find(v => v.name === config.preferredVoiceName);
                 if (locked) return locked;
             }
 
-            const cachedEgName = localStorage.getItem('saloum_locked_eg_voice');
-            if (targetLang === 'ar-EG' && cachedEgName) {
-                const cachedVoice = voices.find(v => v.name === cachedEgName);
+            const cachedName = localStorage.getItem('saloum_locked_human_voice');
+            if (targetLang === 'ar-EG' && cachedName) {
+                const cachedVoice = voices.find(v => v.name === cachedName);
                 if (cachedVoice) return cachedVoice;
             }
 
-            const sorted = [...voices].sort((a, b) => scoreEgyptianHumanVoice(b, targetLang) - scoreEgyptianHumanVoice(a, targetLang));
+            const sorted = [...voices].sort((a, b) => scoreRealHumanVoice(b, targetLang) - scoreRealHumanVoice(a, targetLang));
             const best = sorted[0] || null;
             if (best && targetLang === 'ar-EG') {
-                try { localStorage.setItem('saloum_locked_eg_voice', best.name); } catch (e) {}
+                try { localStorage.setItem('saloum_locked_human_voice', best.name); } catch (e) {}
             }
             return best;
         }
@@ -1801,6 +1813,7 @@
             initAudioContext();
             if (config.keepScreenAwake) requestScreenWakeLock();
             playChime('wake');
+            ensureMusicKeepsPlaying();
             openDirectCommandWindow(12000);
 
             if (!recognition) {
@@ -1865,9 +1878,10 @@
             }
         }
 
-        // --- STABLE EGYPTIAN HUMAN VOICE ENGINE ---
+        // --- SPEECH ENGINE THAT NEVER STOPS MUSIC ---
         function resumeListeningAfterSpeech() {
             setSaloumState('idle');
+            ensureMusicKeepsPlaying();
             if ((appState.continuousWakeWord || appState.directCommandWindow) && recognition && !appState.micBlocked) {
                 restartTimeout = setTimeout(() => safeStartRecognition(), 180);
             }
@@ -1900,7 +1914,9 @@
             const targetLang = detectPreferredLanguage(text);
 
             try {
-                window.speechSynthesis.cancel();
+                if (window.speechSynthesis.speaking) {
+                    window.speechSynthesis.cancel();
+                }
                 const utterance = new SpeechSynthesisUtterance(text);
                 utterance.lang = targetLang;
                 utterance.rate = config.voiceRate;
@@ -1916,12 +1932,16 @@
                     resumeListeningAfterSpeech();
                 };
 
-                utterance.onstart = () => setSaloumState('speaking');
+                utterance.onstart = () => {
+                    setSaloumState('speaking');
+                    ensureMusicKeepsPlaying();
+                };
                 utterance.onend = onDone;
                 utterance.onerror = onDone;
 
                 setSaloumState('speaking');
                 window.speechSynthesis.speak(utterance);
+                setTimeout(() => ensureMusicKeepsPlaying(), 80);
 
                 const approxMs = Math.max(1800, Math.min(10000, text.length * 75));
                 setTimeout(() => {
@@ -2042,7 +2062,7 @@
                 return;
             }
 
-            // 6. Direct Search & Play for Any Song / Artist / Track
+            // 6. Direct Search & Play for Any Song / Artist / Track (Keeps Playing During Speech)
             const isMediaSearchOrPlay =
                 /دور\s*(لي|لى)?\s*على|ابحث\s*(لي|لى)?\s*عن|اغنيه|أغنية|اغاني|أغاني|تراك|track|فيروز|fairuz|ارجي|آرجي|قران|قرآن|مزيكا|ميوزك|موسيقي|تقاسيم|لو\s*فاي|تركيز|music/i.test(norm) ||
                 (norm.includes('شغل') && !norm.includes('النور') && !norm.includes('التكييف') && !norm.includes('السينما') && !norm.includes('سينما') && !norm.includes('التليفزيون'));
@@ -2052,7 +2072,7 @@
                     const track = (norm.includes('شرقي') || norm.includes('تقاسيم')) ? 'oriental' : (norm.includes('تركيز') ? 'focus' : 'chill');
                     playAmbientTrack(track);
                     finishResponse(
-                        track === 'oriental' ? 'شغلتلك تقاسيم شرقي هادية.' : (track === 'focus' ? 'شغلتلك موجات تركيز.' : 'شغلتلك مزيكا لو-فاي رايقة.'),
+                        track === 'oriental' ? 'شغلتلك تقاسيم شرقي هادية والأغنية شغالة معاك.' : (track === 'focus' ? 'شغلتلك موجات تركيز والمزيكا شغالة.' : 'شغلتلك مزيكا لو-فاي رايقة وهتفضل شغالة.'),
                         false,
                         commandText
                     );
@@ -2063,7 +2083,7 @@
                 const firstTrack = await runSongSearchAndPlayFirst(extractedQuery, true);
                 finishResponse(
                     firstTrack
-                        ? `دورتلك على ${extractedQuery} وشغلتلك "${firstTrack.title}" لـ ${firstTrack.artist}.`
+                        ? `شغلتلك "${firstTrack.title}" وهتفضل شغالة في الخلفية.`
                         : `دورت على ${extractedQuery} بس ملقيتش نتيجة مباشرة دلوقتي، جرب كلمة تانية.`,
                     false,
                     commandText
@@ -2272,7 +2292,7 @@
         function openSettings() {
             populateVoiceSelectOptions();
             document.getElementById('settingUserName').value = config.userName;
-            document.getElementById('settingVoiceName').value = config.preferredVoiceName || 'AUTO_EG_BEST';
+            document.getElementById('settingVoiceName').value = config.preferredVoiceName || 'AUTO_HUMAN_BEST';
             document.getElementById('settingApiKey').value = config.apiKey;
             document.getElementById('settingWebhookUrl').value = config.webhookUrl;
             document.getElementById('settingLanUrl').value = config.lanUrl;
@@ -2289,7 +2309,7 @@
 
         function saveSettings() {
             config.userName = (document.getElementById('settingUserName').value || 'إسلام').trim();
-            config.preferredVoiceName = document.getElementById('settingVoiceName').value || 'AUTO_EG_BEST';
+            config.preferredVoiceName = document.getElementById('settingVoiceName').value || 'AUTO_HUMAN_BEST';
             config.apiKey = document.getElementById('settingApiKey').value.trim();
             config.webhookUrl = document.getElementById('settingWebhookUrl').value.trim();
             config.lanUrl = document.getElementById('settingLanUrl').value.trim();
@@ -2298,8 +2318,8 @@
 
             localStorage.setItem('saloum_user_name', config.userName);
             localStorage.setItem('saloum_preferred_voice_name', config.preferredVoiceName);
-            if (config.preferredVoiceName !== 'AUTO_EG_BEST') {
-                localStorage.setItem('saloum_locked_eg_voice', config.preferredVoiceName);
+            if (config.preferredVoiceName !== 'AUTO_HUMAN_BEST') {
+                localStorage.setItem('saloum_locked_human_voice', config.preferredVoiceName);
             }
             localStorage.setItem('saloum_api_key', config.apiKey);
             localStorage.setItem('saloum_webhook_url', config.webhookUrl);
@@ -2308,7 +2328,7 @@
             localStorage.setItem('saloum_voice_pitch', config.voicePitch);
 
             closeSettings();
-            showToast('تم حفظ الإعدادات وتثبيت الصوت المصري');
+            showToast('تم حفظ الإعدادات وتثبيت الصوت البشري');
         }
 
         function toggleFullscreen() {
