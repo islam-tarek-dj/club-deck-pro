@@ -408,53 +408,75 @@
                         </button>
                     </div>
                     <p id="saloumResponseText" class="text-sm sm:text-base font-semibold text-white leading-relaxed">
-                        أهلاً بيك يا إسلام! بكلمك عربي وإنجليزي ومربوط بالتاريخ والوقت الفعلي والذاكرة والشاشة شغالة على طول. اطلب مني: طمني عليك، شغل أغنية على أنغامي، افتح يوتيوب، افتح التليفزيون، أو اسألني أي سؤال.
+                        أهلاً بيك يا إسلام! بكلمك عربي وإنجليزي بصوتي الطبيعي الثابت ومربوط بالتاريخ والوقت الفعلي والذاكرة والأغاني جوه سلوم. اطلب مني: طمني عليك، شغل أغنية، افتح أنغامي، افتح يوتيوب، أو اسألني أي سؤال.
                     </p>
                 </div>
             </div>
         </section>
 
-        <!-- LEFT COLUMN: MUSIC, VOICE RECORDER & MEDIA HUB -->
+        <!-- LEFT COLUMN: MUSIC SEARCH (UP TO 100), VOICE RECORDER & MEDIA HUB -->
         <section class="lg:col-span-3 flex flex-col gap-3 order-3">
             <div class="glass-panel rounded-2xl p-4 flex-1 flex flex-col justify-between gap-3">
                 <div>
-                    <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center justify-between mb-2.5">
                         <h2 class="text-sm font-bold text-slate-300 flex items-center gap-2">
                             <i class="fa-solid fa-music text-purple-400"></i>
-                            <span>المزيكا والصوتيات</span>
+                            <span>المزيكا والأغاني (حتى 100)</span>
                         </h2>
                         <span id="musicStateTag" class="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">متوقف</span>
                     </div>
 
-                    <div class="rounded-2xl bg-gradient-to-br from-indigo-950/90 via-purple-950/70 to-slate-900 border border-purple-500/30 p-3.5 mb-3">
-                        <div class="flex items-center gap-3 mb-3">
-                            <div id="albumArtBox" class="w-12 h-12 rounded-xl bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center text-white text-xl shadow-lg shrink-0">
+                    <!-- Song Search Input (Up to 100 Results) -->
+                    <form onsubmit="handleSongSearchSubmit(event)" class="flex items-center gap-1.5 mb-2.5">
+                        <input id="songSearchInput" type="text" placeholder="ابحث عن أغنية أو فنان..."
+                            class="flex-1 bg-slate-900/90 border border-slate-700 focus:border-purple-400 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none transition">
+                        <button type="submit" class="px-2.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition shrink-0" title="بحث حتى 100 أغنية">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </form>
+
+                    <!-- Current Track Player Card -->
+                    <div class="rounded-2xl bg-gradient-to-br from-indigo-950/90 via-purple-950/70 to-slate-900 border border-purple-500/30 p-3 mb-2.5">
+                        <div class="flex items-center gap-3 mb-2.5">
+                            <div id="albumArtBox" class="w-11 h-11 rounded-xl bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center text-white text-lg shadow-lg shrink-0 overflow-hidden">
                                 <i class="fa-solid fa-compact-disc"></i>
                             </div>
-                            <div class="overflow-hidden">
-                                <div id="currentTrackTitle" class="text-sm font-bold text-white truncate">مزيكا رايقة للشقة</div>
-                                <div id="currentTrackArtist" class="text-xs text-purple-300 truncate">سلوم Lo-Fi Chill</div>
+                            <div class="overflow-hidden flex-1">
+                                <div id="currentTrackTitle" class="text-xs sm:text-sm font-bold text-white truncate">مزيكا رايقة للشقة</div>
+                                <div id="currentTrackArtist" class="text-[11px] text-purple-300 truncate">سلوم Lo-Fi Chill</div>
+                                <div id="songResultsCount" class="text-[10px] text-cyan-300/90 truncate">0 أغنية في القايمة</div>
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-3 gap-1.5 mb-3 text-[11px]">
-                            <button type="button" onclick="playAmbientTrack('chill')" class="py-1.5 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">Chill لو-فاي</button>
-                            <button type="button" onclick="playAmbientTrack('oriental')" class="py-1.5 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">تقاسيم شرقي</button>
-                            <button type="button" onclick="playAmbientTrack('focus')" class="py-1.5 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">تركيز عميق</button>
+                        <div class="grid grid-cols-3 gap-1.5 mb-2.5 text-[11px]">
+                            <button type="button" onclick="playAmbientTrack('chill')" class="py-1 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">Chill لو-فاي</button>
+                            <button type="button" onclick="playAmbientTrack('oriental')" class="py-1 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">تقاسيم شرقي</button>
+                            <button type="button" onclick="playAmbientTrack('focus')" class="py-1 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">تركيز عميق</button>
                         </div>
 
-                        <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <button type="button" onclick="playPrevSong()" class="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs" title="الأغنية السابقة">
+                                <i class="fa-solid fa-backward-step"></i>
+                            </button>
+                            <button id="playPauseMusicBtn" type="button" onclick="toggleMusicPlayback()" class="flex-1 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 transition shadow-md">
+                                <i class="fa-solid fa-play"></i>
+                                <span>تشغيل</span>
+                            </button>
+                            <button type="button" onclick="playNextSong()" class="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs" title="الأغنية التالية">
+                                <i class="fa-solid fa-forward-step"></i>
+                            </button>
                             <button type="button" onclick="adjustVolume(-0.15)" class="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 text-xs" title="وطي الصوت">
                                 <i class="fa-solid fa-volume-low"></i>
-                            </button>
-                            <button id="playPauseMusicBtn" type="button" onclick="toggleBuiltInMusic()" class="flex-1 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs flex items-center justify-center gap-2 transition shadow-md">
-                                <i class="fa-solid fa-play"></i>
-                                <span>تشغيل فوري</span>
                             </button>
                             <button type="button" onclick="adjustVolume(0.15)" class="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 text-xs" title="علي الصوت">
                                 <i class="fa-solid fa-volume-high"></i>
                             </button>
                         </div>
+                    </div>
+
+                    <!-- Search Results List (Up to 100 Songs) -->
+                    <div id="songResultsList" class="max-h-40 overflow-y-auto rounded-xl bg-slate-950/70 border border-slate-800 p-1.5 mb-2.5 space-y-1">
+                        <div class="text-[11px] text-slate-400 text-center py-3">ابحث عن أي أغنية (حتى 100 نتيجة) أو قول "شغل أغنية..."</div>
                     </div>
 
                     <!-- Voice Sample Recorder Box -->
@@ -510,7 +532,10 @@
             <button type="button" onclick="runQuickPrompt('طمني عليك')" class="shrink-0 px-3 py-1.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-200 text-xs font-bold transition">
                 💬 طمني عليك
             </button>
-            <button type="button" onclick="runQuickPrompt('شغل أغنية على أنغامي')" class="shrink-0 px-3 py-1.5 rounded-full bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-200 text-xs font-bold transition">
+            <button type="button" onclick="runQuickPrompt('شغل أغنية عربي')" class="shrink-0 px-3 py-1.5 rounded-full bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-200 text-xs font-bold transition">
+                🎵 شغل أغاني
+            </button>
+            <button type="button" onclick="runQuickPrompt('شغل أغنية على أنغامي')" class="shrink-0 px-3 py-1.5 rounded-full bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-500/30 text-fuchsia-200 text-xs font-bold transition">
                 🎧 شغل على أنغامي
             </button>
             <button type="button" onclick="runQuickPrompt('افتح يوتيوب')" class="shrink-0 px-3 py-1.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-200 text-xs font-bold transition">
@@ -528,7 +553,7 @@
         </div>
 
         <form onsubmit="handleTextSubmit(event)" class="flex items-center gap-2 w-full">
-            <input id="manualTextInput" type="text" placeholder="اكتب بالعربي أو الإنجليزي (مثال: إيه التاريخ، شغل أغنية على أنغامي، افتح التليفزيون)..."
+            <input id="manualTextInput" type="text" placeholder="اكتب بالعربي أو الإنجليزي (مثال: شغل أغنية، إيه التاريخ، افتح التليفزيون)..."
                 class="flex-1 bg-slate-900/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-4 py-2 text-sm text-white placeholder-slate-500 outline-none transition">
             <button type="button" onclick="activateManualListening()" class="p-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition shrink-0" title="تكلم الآن">
                 <i class="fa-solid fa-microphone"></i>
@@ -560,6 +585,13 @@
                 </div>
 
                 <div>
+                    <label class="block font-bold text-cyan-300 mb-1">تثبيت الصوت البشري المفضل (على الجهاز)</label>
+                    <select id="settingVoiceName" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-xs">
+                        <option value="AUTO_BEST">تلقائي — أفضل صوت بشري طبيعي</option>
+                    </select>
+                </div>
+
+                <div>
                     <label class="block font-bold text-cyan-300 mb-1">مفتاح Gemini API (للردود الذكية والصوت)</label>
                     <input id="settingApiKey" type="password" placeholder="AQ.Ab8RN6... أو AIzaSy..."
                         class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white mono-font text-xs">
@@ -579,13 +611,13 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-bold text-slate-300 mb-1">سرعة الصوت: <span id="rateVal">1.0</span></label>
-                        <input id="settingRate" type="range" min="0.7" max="1.4" step="0.05" value="1.0"
+                        <label class="block font-bold text-slate-300 mb-1">سرعة الصوت: <span id="rateVal">0.96</span></label>
+                        <input id="settingRate" type="range" min="0.7" max="1.4" step="0.02" value="0.96"
                             oninput="document.getElementById('rateVal').innerText = this.value" class="w-full accent-cyan-400">
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-300 mb-1">نبرة الصوت: <span id="pitchVal">0.95</span></label>
-                        <input id="settingPitch" type="range" min="0.7" max="1.3" step="0.05" value="0.95"
+                        <label class="block font-bold text-slate-300 mb-1">نبرة الصوت: <span id="pitchVal">0.98</span></label>
+                        <input id="settingPitch" type="range" min="0.7" max="1.3" step="0.02" value="0.98"
                             oninput="document.getElementById('pitchVal').innerText = this.value" class="w-full accent-purple-400">
                     </div>
                 </div>
@@ -622,8 +654,9 @@
             apiKey: localStorage.getItem('saloum_api_key') || DEFAULT_ENV_API_KEY,
             webhookUrl: localStorage.getItem('saloum_webhook_url') || '',
             lanUrl: localStorage.getItem('saloum_lan_url') || '',
-            voiceRate: parseFloat(localStorage.getItem('saloum_voice_rate')) || 1.0,
-            voicePitch: parseFloat(localStorage.getItem('saloum_voice_pitch')) || 0.95,
+            voiceRate: parseFloat(localStorage.getItem('saloum_voice_rate')) || 0.96,
+            voicePitch: parseFloat(localStorage.getItem('saloum_voice_pitch')) || 0.98,
+            preferredVoiceName: localStorage.getItem('saloum_preferred_voice_name') || 'AUTO_BEST',
             langMode: localStorage.getItem('saloum_lang_mode') || 'auto',
             keepScreenAwake: localStorage.getItem('saloum_keep_awake') !== 'false'
         };
@@ -647,7 +680,6 @@
                 }
             } catch (e) {}
 
-            // Subtle silent keep-alive pulse so WebView/browsers treat the page as active
             if (!keepAwakePulseTimer) {
                 keepAwakePulseTimer = setInterval(() => {
                     if (!config.keepScreenAwake) return;
@@ -760,8 +792,11 @@
             micBlocked: false,
             devices: { light: false, ac: false, tv: false, cinema: false },
             musicPlaying: false,
+            musicSourceType: 'ambient', // 'ambient' | 'track'
             musicVolume: 0.45,
             currentTrack: 'chill',
+            songResults: [],
+            currentSongIndex: -1,
             timerInterval: null,
             timerSecondsLeft: 0
         };
@@ -790,7 +825,7 @@
 
             if (online) {
                 dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-                text.textContent = `متصل بالشبكة${typeLabel} • جاهز للأجهزة`;
+                text.textContent = `متصل بالشبكة${typeLabel} • جاهز للأجهزة والأغاني`;
             } else {
                 dot.className = 'w-2 h-2 rounded-full bg-amber-400';
                 text.textContent = 'بدون إنترنت • وضع الشبكة المحلية';
@@ -903,10 +938,37 @@
             audio.play().catch(() => showToast('تعذر تشغيل التسجيل'));
         }
 
-        // --- WEB AUDIO API ---
+        // --- WEB AUDIO API & SONG LIBRARY (UP TO 100 TRACKS) ---
         let audioCtx = null;
         let musicInterval = null;
         let masterGain = null;
+        let songAudioElement = null;
+        let audiusHostCache = '';
+
+        function getSongAudioPlayer() {
+            if (!songAudioElement) {
+                songAudioElement = new Audio();
+                songAudioElement.crossOrigin = 'anonymous';
+                songAudioElement.volume = appState.musicVolume;
+                songAudioElement.addEventListener('ended', () => {
+                    if (appState.currentSongIndex + 1 < appState.songResults.length) {
+                        playSongAtIndex(appState.currentSongIndex + 1);
+                    } else {
+                        stopAllMusic();
+                    }
+                });
+                songAudioElement.addEventListener('error', () => {
+                    if (appState.currentSongIndex + 1 < appState.songResults.length) {
+                        showToast('تعذر تشغيل المقطع ده، بنقل للي بعده...');
+                        playSongAtIndex(appState.currentSongIndex + 1);
+                    } else {
+                        stopAllMusic();
+                        showToast('تعذر تشغيل المقطع الصوتي');
+                    }
+                });
+            }
+            return songAudioElement;
+        }
 
         function initAudioContext() {
             if (!audioCtx) {
@@ -967,13 +1029,33 @@
             focus: { name: 'موجات تركيز عميق', artist: 'سلوم Deep Focus', notes: [220.00, 261.63, 329.63, 392.00, 493.88], tempo: 760 }
         };
 
+        function stopAmbientOnly() {
+            if (musicInterval) {
+                clearInterval(musicInterval);
+                musicInterval = null;
+            }
+        }
+
+        function stopAllMusic(updateUI = true) {
+            appState.musicPlaying = false;
+            stopAmbientOnly();
+            if (songAudioElement) {
+                try { songAudioElement.pause(); } catch (e) {}
+            }
+            if (updateUI) updateMusicUI();
+        }
+
         function playAmbientTrack(trackKey = 'chill') {
             appState.currentTrack = trackKey;
+            appState.musicSourceType = 'ambient';
             const track = TRACK_SCALES[trackKey] || TRACK_SCALES.chill;
             document.getElementById('currentTrackTitle').textContent = track.name;
             document.getElementById('currentTrackArtist').textContent = track.artist;
 
-            stopBuiltInMusic(false);
+            if (songAudioElement) {
+                try { songAudioElement.pause(); } catch (e) {}
+            }
+            stopAmbientOnly();
             initAudioContext();
             if (!audioCtx || !masterGain) {
                 showToast('تعذر تشغيل الصوت على هذا الجهاز');
@@ -984,7 +1066,7 @@
 
             let step = 0;
             musicInterval = setInterval(() => {
-                if (!appState.musicPlaying || !audioCtx || !masterGain) return;
+                if (!appState.musicPlaying || appState.musicSourceType !== 'ambient' || !audioCtx || !masterGain) return;
                 if (audioCtx.state === 'suspended') {
                     audioCtx.resume().catch(() => {});
                 }
@@ -1009,28 +1091,29 @@
             }, track.tempo);
         }
 
-        function stopBuiltInMusic(updateUI = true) {
-            appState.musicPlaying = false;
-            if (musicInterval) {
-                clearInterval(musicInterval);
-                musicInterval = null;
-            }
-            if (updateUI) updateMusicUI();
-        }
-
-        function toggleBuiltInMusic() {
+        function toggleMusicPlayback() {
             if (appState.musicPlaying) {
-                stopBuiltInMusic();
+                stopAllMusic();
                 showToast('وقفت المزيكا');
-            } else {
-                playAmbientTrack(appState.currentTrack);
-                showToast('شغلتلك مزيكا رايقة');
+                return;
             }
+            if (appState.musicSourceType === 'track' && appState.currentSongIndex >= 0 && appState.songResults[appState.currentSongIndex]) {
+                const player = getSongAudioPlayer();
+                if (player.src) {
+                    appState.musicPlaying = true;
+                    player.play().catch(() => {});
+                    updateMusicUI();
+                    return;
+                }
+            }
+            playAmbientTrack(appState.currentTrack);
+            showToast('شغلتلك مزيكا رايقة');
         }
 
         function adjustVolume(delta) {
             appState.musicVolume = Math.max(0.05, Math.min(1.0, appState.musicVolume + delta));
             if (masterGain) masterGain.gain.value = appState.musicVolume;
+            if (songAudioElement) songAudioElement.volume = appState.musicVolume;
             showToast(`مستوى الصوت: ${Math.round(appState.musicVolume * 100)}%`);
         }
 
@@ -1039,16 +1122,198 @@
             const tag = document.getElementById('musicStateTag');
             const art = document.getElementById('albumArtBox');
             if (appState.musicPlaying) {
-                btn.innerHTML = '<i class="fa-solid fa-pause"></i><span>إيقاف مؤقت</span>';
+                btn.innerHTML = '<i class="fa-solid fa-pause"></i><span>إيقاف</span>';
                 tag.textContent = 'شغال الآن';
                 tag.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
                 art.classList.add('animate-pulse');
             } else {
-                btn.innerHTML = '<i class="fa-solid fa-play"></i><span>تشغيل فوري</span>';
+                btn.innerHTML = '<i class="fa-solid fa-play"></i><span>تشغيل</span>';
                 tag.textContent = 'متوقف';
                 tag.className = 'text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30';
                 art.classList.remove('animate-pulse');
             }
+        }
+
+        async function getAudiusHost() {
+            if (audiusHostCache) return audiusHostCache;
+            try {
+                const res = await fetch('https://api.audius.co/');
+                if (res.ok) {
+                    const json = await res.json();
+                    const hosts = Array.isArray(json?.data) ? json.data : [];
+                    if (hosts.length > 0) {
+                        audiusHostCache = hosts[0].replace(/\/+$/, '');
+                        return audiusHostCache;
+                    }
+                }
+            } catch (e) {}
+            audiusHostCache = 'https://api.audius.co';
+            return audiusHostCache;
+        }
+
+        async function searchSongsUpTo100(queryText) {
+            const q = (queryText || '').trim() || 'chill arabic';
+            const results = [];
+            const seenKeys = new Set();
+
+            // 1. Audius API search (up to 100 tracks)
+            try {
+                const host = await getAudiusHost();
+                const audiusUrl = `${host}/v1/tracks/search?query=${encodeURIComponent(q)}&limit=100&app_name=SaloumApp`;
+                const res = await fetch(audiusUrl);
+                if (res.ok) {
+                    const json = await res.json();
+                    const list = Array.isArray(json?.data) ? json.data : [];
+                    for (const item of list) {
+                        if (!item?.id || !item?.title) continue;
+                        const key = `audius_${item.id}`;
+                        if (seenKeys.has(key)) continue;
+                        seenKeys.add(key);
+                        results.push({
+                            id: item.id,
+                            title: item.title,
+                            artist: item.user?.name || 'Audius Artist',
+                            source: 'Audius',
+                            streamUrl: `${host}/v1/tracks/${encodeURIComponent(item.id)}/stream?app_name=SaloumApp`
+                        });
+                        if (results.length >= 100) break;
+                    }
+                }
+            } catch (e) {}
+
+            // 2. iTunes Search API fallback/supplement (up to 100 tracks)
+            if (results.length < 100) {
+                try {
+                    const remaining = 100 - results.length;
+                    const itunesUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&limit=${remaining}`;
+                    const res = await fetch(itunesUrl);
+                    if (res.ok) {
+                        const json = await res.json();
+                        const items = Array.isArray(json?.results) ? json.results : [];
+                        for (const item of items) {
+                            if (!item?.previewUrl || !item?.trackName) continue;
+                            const key = `itunes_${item.trackId || item.previewUrl}`;
+                            if (seenKeys.has(key)) continue;
+                            seenKeys.add(key);
+                            results.push({
+                                id: item.trackId || item.previewUrl,
+                                title: item.trackName,
+                                artist: item.artistName || 'Artist',
+                                source: 'iTunes',
+                                streamUrl: item.previewUrl
+                            });
+                            if (results.length >= 100) break;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            return results.slice(0, 100);
+        }
+
+        function renderSongResultsList() {
+            const listEl = document.getElementById('songResultsList');
+            const countEl = document.getElementById('songResultsCount');
+            if (!listEl || !countEl) return;
+
+            countEl.textContent = `${appState.songResults.length} أغنية في القايمة (الحد 100)`;
+
+            if (!appState.songResults.length) {
+                listEl.innerHTML = '<div class="text-[11px] text-slate-400 text-center py-3">لم يتم العثور على نتائج مطابقة</div>';
+                return;
+            }
+
+            listEl.innerHTML = '';
+            appState.songResults.forEach((song, idx) => {
+                const row = document.createElement('button');
+                row.type = 'button';
+                const isActive = appState.musicSourceType === 'track' && appState.currentSongIndex === idx;
+                row.className = isActive
+                    ? 'w-full text-right px-2.5 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-white flex items-center justify-between gap-2 transition'
+                    : 'w-full text-right px-2.5 py-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-slate-200 flex items-center justify-between gap-2 transition';
+
+                const titleSpan = document.createElement('span');
+                titleSpan.className = 'text-[11px] font-bold truncate';
+                titleSpan.textContent = `${idx + 1}. ${song.title}`;
+
+                const metaSpan = document.createElement('span');
+                metaSpan.className = 'text-[10px] text-purple-300 shrink-0';
+                metaSpan.textContent = song.source;
+
+                row.appendChild(titleSpan);
+                row.appendChild(metaSpan);
+                row.onclick = () => playSongAtIndex(idx);
+                listEl.appendChild(row);
+            });
+        }
+
+        function playSongAtIndex(index) {
+            if (index < 0 || index >= appState.songResults.length) return;
+            const song = appState.songResults[index];
+            appState.currentSongIndex = index;
+            appState.musicSourceType = 'track';
+
+            stopAmbientOnly();
+            initAudioContext();
+
+            const player = getSongAudioPlayer();
+            player.src = song.streamUrl;
+            player.volume = appState.musicVolume;
+            appState.musicPlaying = true;
+
+            document.getElementById('currentTrackTitle').textContent = song.title;
+            document.getElementById('currentTrackArtist').textContent = `${song.artist} • ${song.source}`;
+            renderSongResultsList();
+            updateMusicUI();
+
+            player.play().catch(() => {
+                showToast('اضغط تشغيل لتأكيد الصوت');
+            });
+        }
+
+        function playNextSong() {
+            if (!appState.songResults.length) {
+                showToast('ابحث عن أغاني أولاً');
+                return;
+            }
+            const nextIdx = (appState.currentSongIndex + 1) % appState.songResults.length;
+            playSongAtIndex(nextIdx);
+        }
+
+        function playPrevSong() {
+            if (!appState.songResults.length) {
+                showToast('ابحث عن أغاني أولاً');
+                return;
+            }
+            const prevIdx = appState.currentSongIndex <= 0 ? appState.songResults.length - 1 : appState.currentSongIndex - 1;
+            playSongAtIndex(prevIdx);
+        }
+
+        async function runSongSearchAndPlayFirst(queryText, autoPlayFirst = true) {
+            const q = (queryText || '').trim() || 'arabic music';
+            showToast(`جاري البحث حتى 100 أغنية عن "${q}"...`);
+            const found = await searchSongsUpTo100(q);
+            appState.songResults = found;
+            appState.currentSongIndex = -1;
+            renderSongResultsList();
+
+            if (!found.length) {
+                showToast('لم أجد أغاني مطابقة، جرب كلمة أخرى');
+                return null;
+            }
+
+            if (autoPlayFirst) {
+                playSongAtIndex(0);
+            }
+            return found[0];
+        }
+
+        function handleSongSearchSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('songSearchInput');
+            const q = input.value.trim();
+            if (!q) return;
+            runSongSearchAndPlayFirst(q, true);
         }
 
         function launchAnghamiDirect(songQuery = '') {
@@ -1186,13 +1451,103 @@
             document.getElementById('timerWidget').classList.add('hidden');
         }
 
-        // --- LANGUAGE DETECTION & BILINGUAL SPEECH ---
+        // --- LANGUAGE DETECTION & NATURAL HUMAN VOICE LOCK ---
         function detectPreferredLanguage(text) {
             if (config.langMode === 'ar') return 'ar-EG';
             if (config.langMode === 'en') return 'en-US';
             const latinCount = (text.match(/[a-zA-Z]/g) || []).length;
             const arabicCount = (text.match(/[\u0600-\u06FF]/g) || []).length;
             return latinCount > arabicCount ? 'en-US' : 'ar-EG';
+        }
+
+        function cleanSpeechText(rawText) {
+            return String(rawText || '')
+                .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
+                .replace(/[*#_`~]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function populateVoiceSelectOptions() {
+            const select = document.getElementById('settingVoiceName');
+            if (!select || !('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices() || [];
+            const currentSaved = config.preferredVoiceName || 'AUTO_BEST';
+
+            select.innerHTML = '';
+            const autoOpt = document.createElement('option');
+            autoOpt.value = 'AUTO_BEST';
+            autoOpt.textContent = 'تلقائي — أفضل صوت بشري طبيعي';
+            select.appendChild(autoOpt);
+
+            const seenNames = new Set();
+            voices.forEach(v => {
+                if (!v || !v.name || seenNames.has(v.name)) return;
+                seenNames.add(v.name);
+                const opt = document.createElement('option');
+                opt.value = v.name;
+                opt.textContent = `${v.name} (${v.lang})`;
+                select.appendChild(opt);
+            });
+
+            if (Array.from(select.options).some(o => o.value === currentSaved)) {
+                select.value = currentSaved;
+            } else {
+                select.value = 'AUTO_BEST';
+            }
+        }
+
+        function scoreHumanVoice(voice, targetLang) {
+            if (!voice) return -999;
+            const name = (voice.name || '').toLowerCase();
+            const lang = (voice.lang || '').toLowerCase();
+            let score = 0;
+
+            // Language match
+            if (targetLang === 'en-US') {
+                if (lang.startsWith('en-us') || lang.startsWith('en-gb')) score += 40;
+                else if (lang.startsWith('en')) score += 25;
+                else score -= 30;
+            } else {
+                if (lang.startsWith('ar-eg')) score += 50;
+                else if (lang.startsWith('ar')) score += 35;
+                else score -= 30;
+            }
+
+            // Natural / Neural / High-quality human voice indicators
+            if (/natural|neural|enhanced|premium|wavenet|studio|siri|ava|allison|samantha|daniel|tarik|salma|hoda/i.test(name)) {
+                score += 45;
+            }
+            if (voice.localService) {
+                score += 10;
+            }
+            // Deprioritize robotic/espeak/compact voices when better human voices exist
+            if (/espeak|compact|robot|lo-fi|basic/i.test(name)) {
+                score -= 25;
+            }
+
+            return score;
+        }
+
+        function pickBestHumanVoice(targetLang) {
+            if (!('speechSynthesis' in window)) return null;
+            const voices = window.speechSynthesis.getVoices() || [];
+            if (!voices.length) return null;
+
+            // If user explicitly locked a specific voice name, keep using it across turns
+            if (config.preferredVoiceName && config.preferredVoiceName !== 'AUTO_BEST') {
+                const locked = voices.find(v => v.name === config.preferredVoiceName);
+                if (locked) return locked;
+            }
+
+            const sorted = [...voices].sort((a, b) => scoreHumanVoice(b, targetLang) - scoreHumanVoice(a, targetLang));
+            const best = sorted[0] || null;
+            if (best && (!localStorage.getItem('saloum_preferred_voice_name') || localStorage.getItem('saloum_preferred_voice_name') === 'AUTO_BEST')) {
+                try {
+                    localStorage.setItem('saloum_auto_locked_voice', best.name);
+                } catch (e) {}
+            }
+            return best;
         }
 
         function cycleVoiceLanguageMode() {
@@ -1401,6 +1756,7 @@
                 updateKeepAwakeUI();
                 updateLangModeUI();
                 updateWakeWordUI();
+                populateVoiceSelectOptions();
                 if (config.keepScreenAwake) requestScreenWakeLock();
                 setTimeout(() => safeStartRecognition(), 300);
             });
@@ -1409,6 +1765,7 @@
                 updateKeepAwakeUI();
                 updateLangModeUI();
                 updateWakeWordUI();
+                populateVoiceSelectOptions();
                 if (config.keepScreenAwake) requestScreenWakeLock();
             });
         }
@@ -1481,7 +1838,7 @@
             }
         }
 
-        // --- NATURAL AUDIO VIA GEMINI TTS + SYSTEM TTS FALLBACK ---
+        // --- NATURAL HUMAN VOICE ENGINE (STABLE LOCKED VOICE) ---
         let activeGeminiAudio = null;
 
         function resumeListeningAfterSpeech() {
@@ -1568,15 +1925,25 @@
             speakText(text);
         }
 
-        async function speakText(text) {
+        async function speakText(rawText) {
+            const text = cleanSpeechText(rawText);
+            if (!text) {
+                resumeListeningAfterSpeech();
+                return;
+            }
+
             clearRestartTimeout();
             if (recognition && isRecognizing) {
                 try { recognition.stop(); } catch (e) {}
             }
 
             const targetLang = detectPreferredLanguage(text);
-            const playedGeminiAudio = await tryGeminiNaturalSpeech(text, targetLang);
-            if (playedGeminiAudio) return;
+
+            // If a specific device human voice is locked by the user, prefer it directly so it never switches
+            if (!config.preferredVoiceName || config.preferredVoiceName === 'AUTO_BEST') {
+                const playedGeminiAudio = await tryGeminiNaturalSpeech(text, targetLang);
+                if (playedGeminiAudio) return;
+            }
 
             if (!('speechSynthesis' in window)) {
                 resumeListeningAfterSpeech();
@@ -1590,15 +1957,7 @@
                 utterance.rate = config.voiceRate;
                 utterance.pitch = config.voicePitch;
 
-                const voices = window.speechSynthesis.getVoices() || [];
-                let chosenVoice = null;
-                if (targetLang === 'en-US') {
-                    chosenVoice = voices.find(v => /^en(-|_)?(us|gb)/i.test(v.lang))
-                               || voices.find(v => /^en/i.test(v.lang));
-                } else {
-                    chosenVoice = voices.find(v => /ar(-|_)?eg/i.test(v.lang))
-                               || voices.find(v => /^ar/i.test(v.lang));
-                }
+                const chosenVoice = pickBestHumanVoice(targetLang);
                 if (chosenVoice) utterance.voice = chosenVoice;
 
                 let finished = false;
@@ -1615,7 +1974,7 @@
                 setSaloumState('speaking');
                 window.speechSynthesis.speak(utterance);
 
-                const approxMs = Math.max(1800, Math.min(9500, text.length * 75));
+                const approxMs = Math.max(1800, Math.min(10000, text.length * 75));
                 setTimeout(() => {
                     if (!finished && appState.mode === 'speaking') onDone();
                 }, approxMs);
@@ -1713,23 +2072,52 @@
                 return;
             }
 
-            // 5. Stop Music
+            // 5. Stop Music / Next / Previous Song
             if ((norm.includes('وقف') || norm.includes('اقفل') || norm.includes('اطفي') || norm.includes('اسكت') || norm.includes('كفايه') || norm.includes('stop')) &&
                 (norm.includes('اغنيه') || norm.includes('اغاني') || norm.includes('ميوزك') || norm.includes('مزيكا') || norm.includes('موسيقي') || norm.includes('تقاسيم') || norm.includes('لو فاي') || norm.includes('music'))) {
-                stopBuiltInMusic();
+                stopAllMusic();
                 finishResponse(isEnglishQuery ? 'Music stopped.' : 'تمام، وقفت المزيكا.', false, commandText);
                 return;
             }
 
-            // 6. Play Built-in Music / Moods
+            if (norm.includes('الاغنيه اللي بعدها') || norm.includes('الاغنيه الجايه') || norm.includes('التالي') || norm.includes('next song')) {
+                playNextSong();
+                finishResponse(isEnglishQuery ? 'Playing next song.' : 'شغلتلك الأغنية اللي بعدها.', false, commandText);
+                return;
+            }
+
+            if (norm.includes('الاغنيه اللي قبلها') || norm.includes('السابق') || norm.includes('previous song')) {
+                playPrevSong();
+                finishResponse(isEnglishQuery ? 'Playing previous song.' : 'رجعت للأغنية اللي قبلها.', false, commandText);
+                return;
+            }
+
+            // 6. Search & Play Songs (Up to 100 tracks) or Built-in Ambient Moods
             if (norm.includes('اغنيه') || norm.includes('اغاني') || norm.includes('ميوزك') || norm.includes('مزيكا') || norm.includes('موسيقي') || norm.includes('تقاسيم') || norm.includes('لو فاي') || norm.includes('تركيز') || norm.includes('music') || (norm.includes('شغل') && !norm.includes('النور') && !norm.includes('التكييف') && !norm.includes('السينما') && !norm.includes('سينما'))) {
-                const track = (norm.includes('شرقي') || norm.includes('تقاسيم')) ? 'oriental' : ((norm.includes('تركيز') || norm.includes('focus')) ? 'focus' : 'chill');
-                playAmbientTrack(track);
-                showToast('شغلتلك مزيكا رايقة');
+                if (norm.includes('تقاسيم') || norm.includes('لو فاي') || norm.includes('تركيز') || norm.includes('focus')) {
+                    const track = (norm.includes('شرقي') || norm.includes('تقاسيم')) ? 'oriental' : ((norm.includes('تركيز') || norm.includes('focus')) ? 'focus' : 'chill');
+                    playAmbientTrack(track);
+                    showToast('شغلتلك مزيكا رايقة');
+                    finishResponse(
+                        isEnglishQuery
+                            ? 'Playing ambient music for you.'
+                            : (track === 'oriental' ? 'شغلتلك تقاسيم شرقي هادية.' : (track === 'focus' ? 'شغلتلك موجات تركيز.' : 'شغلتلك مزيكا لو-فاي رايقة.')),
+                        false,
+                        commandText
+                    );
+                    return;
+                }
+
+                const songQuery = commandText
+                    .replace(/(شغل|شغلي|هات|هاتلي|ابحث عن|دور على|اغنيه|أغنية|اغاني|أغاني|ميوزك|مزيكا|موسيقي|play|song|songs|music)/gi, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim() || 'arabic hits';
+
+                const firstTrack = await runSongSearchAndPlayFirst(songQuery, true);
                 finishResponse(
-                    isEnglishQuery
-                        ? 'Playing ambient music for you.'
-                        : (track === 'oriental' ? 'شغلتلك تقاسيم شرقي هادية.' : (track === 'focus' ? 'شغلتلك موجات تركيز.' : 'شغلتلك مزيكا لو-فاي رايقة.')),
+                    firstTrack
+                        ? (isEnglishQuery ? `Playing ${firstTrack.title} by ${firstTrack.artist}.` : `شغلتلك "${firstTrack.title}" وجهزت القايمة حتى 100 أغنية.`)
+                        : (isEnglishQuery ? 'No songs found for that search.' : 'ملقيتش أغاني بالاسم ده دلوقتي، جرب اسم تاني.'),
                     false,
                     commandText
                 );
@@ -1850,7 +2238,7 @@
             if (normText.includes('شكرا') || normText.includes('متشكر') || normText.includes('تسلم')) {
                 return `على إيه يا ${config.userName}، تحت أمرك في أي وقت.`;
             }
-            return `أنا معاك يا ${config.userName}، قولي: طمني عليك، شغل أغنية على أنغامي، افتح يوتيوب، افتح التليفزيون، أو اسألني سؤال.`;
+            return `أنا معاك يا ${config.userName}، قولي: طمني عليك، شغل أغنية، افتح أنغامي، افتح يوتيوب، أو اسألني سؤال.`;
         }
 
         function finishResponse(text, keepDirectWindow = false, originalUserInput = '') {
@@ -1935,7 +2323,9 @@
         }
 
         function openSettings() {
+            populateVoiceSelectOptions();
             document.getElementById('settingUserName').value = config.userName;
+            document.getElementById('settingVoiceName').value = config.preferredVoiceName || 'AUTO_BEST';
             document.getElementById('settingApiKey').value = config.apiKey;
             document.getElementById('settingWebhookUrl').value = config.webhookUrl;
             document.getElementById('settingLanUrl').value = config.lanUrl;
@@ -1952,6 +2342,7 @@
 
         function saveSettings() {
             config.userName = (document.getElementById('settingUserName').value || 'إسلام').trim();
+            config.preferredVoiceName = document.getElementById('settingVoiceName').value || 'AUTO_BEST';
             config.apiKey = document.getElementById('settingApiKey').value.trim();
             config.webhookUrl = document.getElementById('settingWebhookUrl').value.trim();
             config.lanUrl = document.getElementById('settingLanUrl').value.trim();
@@ -1959,6 +2350,7 @@
             config.voicePitch = parseFloat(document.getElementById('settingPitch').value);
 
             localStorage.setItem('saloum_user_name', config.userName);
+            localStorage.setItem('saloum_preferred_voice_name', config.preferredVoiceName);
             localStorage.setItem('saloum_api_key', config.apiKey);
             localStorage.setItem('saloum_webhook_url', config.webhookUrl);
             localStorage.setItem('saloum_lan_url', config.lanUrl);
@@ -1966,7 +2358,7 @@
             localStorage.setItem('saloum_voice_pitch', config.voicePitch);
 
             closeSettings();
-            showToast('تم حفظ إعدادات سلوم');
+            showToast('تم حفظ إعدادات سلوم وتثبيت الصوت');
         }
 
         function toggleFullscreen() {
@@ -1979,7 +2371,10 @@
 
         if ('speechSynthesis' in window) {
             window.speechSynthesis.getVoices();
-            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => {
+                window.speechSynthesis.getVoices();
+                populateVoiceSelectOptions();
+            };
         }
     </script>
 </body>
