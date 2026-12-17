@@ -620,7 +620,7 @@
 
                 <div>
                     <label class="block font-bold text-cyan-300 mb-1">مفتاح Gemini API</label>
-                    <input id="settingApiKey" type="password" placeholder="AIza..."
+                    <input id="settingApiKey" type="password" placeholder="AQ...."
                         class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white mono-font text-xs">
                 </div>
 
@@ -692,12 +692,13 @@
             });
         }
 
-        const DEFAULT_ENV_API_KEY = "";
+        const DEFAULT_ENV_API_KEY = "AQ.Ab8RN6Juwc4Vdocjfjmq1e1iMIb1UYUdHc1TPvhIfEB722m_kw";
         const DEFAULT_PIPER_LAN_URL = "http://192.168.1.44:5050";
 
+        const savedApiKey = localStorage.getItem('saloum_api_key');
         let config = {
             userName: localStorage.getItem('saloum_user_name') || 'إسلام',
-            apiKey: localStorage.getItem('saloum_api_key') || DEFAULT_ENV_API_KEY,
+            apiKey: (savedApiKey && savedApiKey.trim()) ? savedApiKey.trim() : DEFAULT_ENV_API_KEY,
             openaiApiKey: localStorage.getItem('saloum_openai_api_key') || '',
             ttsEngine: localStorage.getItem('saloum_tts_engine') || 'auto',
             webhookUrl: localStorage.getItem('saloum_webhook_url') || '',
@@ -2011,7 +2012,7 @@
         const voiceCache = new Map();
 
         async function fetchGeminiVoice(spokenText) {
-            const activeKey = (config.apiKey || '').trim();
+            const activeKey = (config.apiKey || DEFAULT_ENV_API_KEY || '').trim();
             if (!activeKey || !navigator.onLine) return null;
             const voiceName = config.geminiVoice || 'Kore';
             const cacheKey = `${voiceName}|${spokenText}`;
@@ -2075,7 +2076,7 @@
                 trySpeakWithPiperServer(wakePhrase).catch(() => {});
                 return;
             }
-            if (config.apiKey && ['auto', 'gemini'].includes(config.ttsEngine)) {
+            if ((config.apiKey || DEFAULT_ENV_API_KEY) && ['auto', 'gemini'].includes(config.ttsEngine)) {
                 fetchGeminiVoice(wakePhrase).catch(() => {});
             }
         }
@@ -3078,13 +3079,20 @@
                 return;
             }
 
-            if (config.apiKey || config.openaiApiKey) {
+            if (config.apiKey || DEFAULT_ENV_API_KEY || config.openaiApiKey) {
                 try {
                     const aiReply = await askAiSaloum(commandText, dt);
                     finishResponse(aiReply, true, commandText);
                     return;
                 } catch (err) {
-                    finishResponse(navigator.onLine ? 'مش عارف أوصل للذكاء الاصطناعي دلوقتي. اتأكد من المفتاح أو جرب كمان شوية.' : 'النت فاصل عندك يا حبيبي.', true, '');
+                    const reason = err?.message ? ` (${err.message})` : '';
+                    finishResponse(
+                        navigator.onLine
+                            ? `مش عارف أوصل للذكاء الاصطناعي دلوقتي${reason}.`
+                            : 'النت فاصل عندك يا حبيبي.',
+                        true,
+                        ''
+                    );
                     return;
                 }
             }
@@ -3242,20 +3250,27 @@
                 (appState.musicPlaying && !appState.musicPausedByUser ? `Music playing now: ${document.getElementById('currentTrackTitle')?.textContent}. ` : 'No music playing. ') +
                 `Your reply is spoken aloud: one or two short sentences for chat, up to four if the user asks you to explain something. Never use emojis or markdown symbols.`;
 
-            if (config.apiKey) {
+            const errors = [];
+            const geminiKey = (config.apiKey || DEFAULT_ENV_API_KEY || '').trim();
+            const openaiKey = (config.openaiApiKey || '').trim();
+
+            if (geminiKey) {
                 for (const model of ['gemini-2.5-flash', 'gemini-2.5-flash-lite']) {
                     try {
                         const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
                             method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': config.apiKey.trim() },
+                            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey },
                             signal: AbortSignal.timeout(12000),
                             body: JSON.stringify({
                                 contents: [{ parts: [{ text: `${systemPrompt} Use the provided tools when the user wants something done or needs weather or prayer times; you may call several. Current device state: ${JSON.stringify(appState.devices)}.\n${recentContext}\nUser: ${userPrompt}` }] }],
                                 tools: [{ functionDeclarations: SALOUM_TOOLS }]
                             })
                         });
-                        if (!resp.ok) { console.warn('Gemini', model, resp.status); continue; }
-                        const data = await resp.json();
+                        const data = await resp.json().catch(() => ({}));
+                        if (!resp.ok) {
+                            errors.push(`${model}: ${data?.error?.message || `HTTP ${resp.status}`}`);
+                            continue;
+                        }
                         const calls = (data?.candidates?.[0]?.content?.parts || []).filter(p => p.functionCall);
                         if (calls.length) {
                             const results = [];
@@ -3265,34 +3280,43 @@
                         const reply = (data?.candidates?.[0]?.content?.parts || [])
                             .filter(p => p.text && !p.thought).map(p => p.text).join('');
                         if (reply) return reply.replace(/[*#_`~]/g, '').trim();
-                    } catch (e) { console.warn('Gemini', model, e); }
+                        errors.push(`${model}: رد فاضي`);
+                    } catch (e) {
+                        errors.push(`${model}: ${e?.message || 'خطأ اتصال'}`);
+                    }
                 }
             }
 
-            if (config.openaiApiKey) {
-                const resp = await fetch('https://api.openai.com/v1/chat/completions', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${config.openaiApiKey}`
-                    },
-                    signal: AbortSignal.timeout(12000),
-                    body: JSON.stringify({
-                        model: 'gpt-4o-mini',
-                        messages: [
-                            { role: 'system', content: systemPrompt },
-                            { role: 'user', content: userPrompt }
-                        ]
-                    })
-                });
-                if (resp.ok) {
-                    const data = await resp.json();
-                    const reply = data?.choices?.[0]?.message?.content;
-                    if (reply) return reply.replace(/[*#_`~]/g, '').trim();
+            if (openaiKey) {
+                try {
+                    const resp = await fetch('https://api.openai.com/v1/chat/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${openaiKey}`
+                        },
+                        signal: AbortSignal.timeout(12000),
+                        body: JSON.stringify({
+                            model: 'gpt-4o-mini',
+                            messages: [
+                                { role: 'system', content: systemPrompt },
+                                { role: 'user', content: userPrompt }
+                            ]
+                        })
+                    });
+                    const data = await resp.json().catch(() => ({}));
+                    if (resp.ok) {
+                        const reply = data?.choices?.[0]?.message?.content;
+                        if (reply) return reply.replace(/[*#_`~]/g, '').trim();
+                    } else {
+                        errors.push(`OpenAI: ${data?.error?.message || `HTTP ${resp.status}`}`);
+                    }
+                } catch (e) {
+                    errors.push(`OpenAI: ${e?.message || 'خطأ اتصال'}`);
                 }
             }
 
-            throw new Error('No AI response');
+            throw new Error(errors.join(' | ') || 'No AI response');
         }
 
         function openSettings() {
