@@ -403,7 +403,7 @@
                             <i class="fa-solid fa-sparkles"></i>
                             <span>سلوم بيقولك:</span>
                         </span>
-                        <button type="button" onclick="interruptSpeech()" class="text-xs text-slate-400 hover:text-white transition" title="اسكت يا سلوم">
+                        <button type="button" onclick="stopSpeaking()" class="text-xs text-slate-400 hover:text-white transition" title="اسكت يا سلوم">
                             <i class="fa-solid fa-volume-xmark"></i> اسكت يا سلوم
                         </button>
                     </div>
@@ -580,9 +580,9 @@
                 <div>
                     <label class="block font-bold text-cyan-300 mb-1">محرك الصوت</label>
                     <select id="settingTtsEngine" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-xs">
+                        <option value="piper">سيرفر Piper المحلي (192.168.1.44:5050) ← بديل صوت الجهاز</option>
                         <option value="auto">تلقائي: صوت الجهاز الفوري ← Gemini Audio ← OpenAI Speech</option>
                         <option value="device">صوت الجهاز الفوري (أسرع رد بدون تأخير)</option>
-                        <option value="piper">سيرفر Piper المحلي (192.168.1.44:5050) ← بديل صوت الجهاز</option>
                         <option value="gemini">Gemini Audio أولاً (مع بديل صوت الجهاز)</option>
                         <option value="openai">OpenAI Speech أولاً (مع بديل صوت الجهاز)</option>
                     </select>
@@ -692,15 +692,14 @@
             });
         }
 
-        const DEFAULT_ENV_API_KEY = "AQ.Ab8RN6Juwc4Vdocjfjmq1e1iMIb1UYUdHc1TPvhIfEB722m_kw";
+        const DEFAULT_ENV_API_KEY = ""; // حط المفتاح من الإعدادات، وماتكتبوش هنا
         const DEFAULT_PIPER_LAN_URL = "http://192.168.1.44:5050";
 
-        const savedApiKey = localStorage.getItem('saloum_api_key');
         let config = {
             userName: localStorage.getItem('saloum_user_name') || 'إسلام',
-            apiKey: (savedApiKey && savedApiKey.trim()) ? savedApiKey.trim() : DEFAULT_ENV_API_KEY,
+            apiKey: localStorage.getItem('saloum_api_key') || DEFAULT_ENV_API_KEY,
             openaiApiKey: localStorage.getItem('saloum_openai_api_key') || '',
-            ttsEngine: localStorage.getItem('saloum_tts_engine') || 'auto',
+            ttsEngine: localStorage.getItem('saloum_tts_engine') || 'piper',
             webhookUrl: localStorage.getItem('saloum_webhook_url') || '',
             lanUrl: localStorage.getItem('saloum_lan_url') || DEFAULT_PIPER_LAN_URL,
             voiceRate: parseFloat(localStorage.getItem('saloum_voice_rate')) || 0.98,
@@ -1076,7 +1075,7 @@
 
         function getEffectiveMusicVolume() {
             const base = appState.musicVolume;
-            return appState.musicDucked ? base * 0.16 : base;
+            return appState.musicDucked ? base * 0.18 : base;
         }
 
         function applyEffectiveMusicVolume() {
@@ -1199,7 +1198,6 @@
             if (markPausedByUser) {
                 appState.musicPausedByUser = true;
             }
-            appState.musicDucked = false;
             stopAmbientOnly();
             if (musicClockTimer) {
                 clearInterval(musicClockTimer);
@@ -1266,7 +1264,6 @@
             appState.currentTrack = trackKey;
             appState.musicSourceType = 'ambient';
             appState.musicPausedByUser = false;
-            appState.musicDucked = false;
             appState.musicElapsedSeconds = 0;
             updateMusicClockBadge();
 
@@ -1429,7 +1426,7 @@
         async function getAudiusHost() {
             if (audiusHostCache) return audiusHostCache;
             try {
-                const res = await fetch('https://api.audius.co/', { signal: AbortSignal.timeout(5000) });
+                const res = await fetch('https://api.audius.co/');
                 if (res.ok) {
                     const json = await res.json();
                     const hosts = Array.isArray(json?.data) ? json.data : [];
@@ -1479,7 +1476,7 @@
                 if (results.length >= 100) break;
                 try {
                     const audiusUrl = `${host}/v1/tracks/search?query=${encodeURIComponent(variant)}&limit=100&app_name=SaloumApp`;
-                    const res = await fetch(audiusUrl, { signal: AbortSignal.timeout(7000) });
+                    const res = await fetch(audiusUrl);
                     if (res.ok) {
                         const json = await res.json();
                         const list = Array.isArray(json?.data) ? json.data : [];
@@ -1506,7 +1503,7 @@
                 try {
                     const remaining = 100 - results.length;
                     const itunesUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(variant)}&media=music&limit=${Math.min(100, remaining)}`;
-                    const res = await fetch(itunesUrl, { signal: AbortSignal.timeout(7000) });
+                    const res = await fetch(itunesUrl);
                     if (res.ok) {
                         const json = await res.json();
                         const items = Array.isArray(json?.results) ? json.results : [];
@@ -1675,10 +1672,10 @@
 
             window.location.href = appScheme;
             setTimeout(() => {
-                if (!document.hidden && document.hasFocus()) {
+                if (!document.hidden) {
                     window.open(webUrl, '_blank', 'noopener,noreferrer');
                 }
-            }, 900);
+            }, 750);
         }
 
         function launchAnghami() {
@@ -1697,10 +1694,10 @@
 
             window.location.href = appScheme;
             setTimeout(() => {
-                if (!document.hidden && document.hasFocus()) {
+                if (!document.hidden) {
                     window.open(webUrl, '_blank', 'noopener,noreferrer');
                 }
-            }, 900);
+            }, 750);
         }
 
         function toggleSmartDevice(deviceKey, forceState = null) {
@@ -1760,7 +1757,6 @@
 
         async function triggerLanAction(device, state) {
             if (!config.lanUrl) return;
-            if (location.protocol === 'https:' && /^http:/i.test(config.lanUrl)) return;
             try {
                 const base = config.lanUrl.replace(/\/+$/, '');
                 await fetch(`${base}/api/saloum/${encodeURIComponent(device)}/${encodeURIComponent(state)}`, {
@@ -1906,12 +1902,11 @@
         async function trySpeakWithPiperServer(spokenText) {
             const baseUrl = getPiperBaseUrl();
             if (!baseUrl) return false;
-            if (location.protocol === 'https:' && /^http:/i.test(baseUrl)) return false;
             try {
                 const resp = await fetch(`${baseUrl}/tts`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json; charset=utf-8' },
-                    signal: AbortSignal.timeout(4500),
+                    signal: AbortSignal.timeout(8000),
                     body: JSON.stringify({ text: spokenText })
                 });
                 if (!resp.ok) return false;
@@ -1996,10 +1991,10 @@
                         finish();
                         return;
                     }
-                    if (!vPlayer.paused && vPlayer.currentTime > 0.2) {
+                    if (!vPlayer.paused) {
                         if (Math.abs(vPlayer.currentTime - lastTime) < 0.01) {
                             stallTicks++;
-                            if (stallTicks >= 10) finish();
+                            if (stallTicks >= 8) finish();
                         } else {
                             stallTicks = 0;
                             lastTime = vPlayer.currentTime;
@@ -2012,28 +2007,23 @@
         const voiceCache = new Map();
 
         async function fetchGeminiVoice(spokenText) {
-            const activeKey = (config.apiKey || DEFAULT_ENV_API_KEY || '').trim();
+            const activeKey = (config.apiKey || '').trim();
             if (!activeKey || !navigator.onLine) return null;
             const voiceName = config.geminiVoice || 'Kore';
             const cacheKey = `${voiceName}|${spokenText}`;
             if (voiceCache.has(cacheKey)) return voiceCache.get(cacheKey);
 
-            for (const modelName of ['gemini-2.5-flash-preview-tts', 'gemini-2.5-flash']) {
-                if (speechAborted) return null;
+            for (let attempt = 0; attempt < 2 && !speechAborted; attempt++) {
                 try {
-                    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`, {
+                    const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': activeKey },
-                        signal: AbortSignal.timeout(8000),
+                        signal: AbortSignal.timeout(10000),
                         body: JSON.stringify({
                             contents: [{ parts: [{ text: spokenText }] }],
                             generationConfig: {
                                 responseModalities: ['AUDIO'],
-                                speechConfig: {
-                                    voiceConfig: {
-                                        prebuiltVoiceConfig: { voiceName }
-                                    }
-                                }
+                                speechConfig: { voiceConfig: { voice: voiceName } }
                             }
                         })
                     });
@@ -2076,8 +2066,8 @@
                 trySpeakWithPiperServer(wakePhrase).catch(() => {});
                 return;
             }
-            if ((config.apiKey || DEFAULT_ENV_API_KEY) && ['auto', 'gemini'].includes(config.ttsEngine)) {
-                fetchGeminiVoice(wakePhrase).catch(() => {});
+            if (config.apiKey && ['auto', 'gemini'].includes(config.ttsEngine)) {
+                fetchGeminiVoice(wakePhrase);
             }
         }
         window.addEventListener('DOMContentLoaded', () => setTimeout(prefetchWakeReply, 500));
@@ -2093,7 +2083,6 @@
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${oKey}`
                     },
-                    signal: AbortSignal.timeout(8000),
                     body: JSON.stringify({
                         model: 'gpt-4o-mini-tts',
                         voice: config.openaiVoice || 'coral',
@@ -2246,7 +2235,7 @@
             speechAborted = true;
             speechGen++;
             cloudSpeechPending = false;
-            ignoreSpeechUntil = Date.now() + 1200;
+            ignoreSpeechUntil = Date.now() + 1500;
             clearWakePending();
             clearDirectWindow();
             if (cancelAudioWait) cancelAudioWait();
@@ -2300,17 +2289,17 @@
 
         function hasWakeWord(text) {
             const norm = normalizeText(text);
-            return /(^|\s)(يا\s*سولوم|سولوم|يا\s*سلوم|سلوم|يا\s*شلوم|شلوم|hey\s*saloum|saloum)(\s|$)/i.test(norm);
+            return /(يا\s*سولوم|سولوم|يا\s*سلوم|سلوم|يا\s*شلوم|شلوم|hey\s*saloum|saloum)/i.test(norm);
         }
 
         function stripWakeWord(text) {
             return normalizeText(text)
-                .replace(/^(يا\s*سولوم|سولوم|يا\s*سلوم|سلوم|يا\s*شلوم|شلوم|hey\s*saloum|saloum)\s+/i, '')
+                .replace(/^(يا\s*سولوم|سولوم|يا\s*سلوم|سلوم|يا\s*شلوم|شلوم|hey\s*saloum|saloum)\s*/i, '')
                 .trim();
         }
 
         function safeStartRecognition() {
-            if (!recognition || isRecognizing || appState.micBlocked || appState.mode === 'speaking' || appState.mode === 'thinking') return;
+            if (!recognition || isRecognizing || appState.micBlocked || (appState.mode === 'speaking' && !appState.continuousWakeWord) || appState.mode === 'thinking') return;
             try {
                 recognition.lang = config.langMode === 'en' ? 'en-US' : 'ar-EG';
                 recognition.start();
@@ -2390,7 +2379,14 @@
             };
 
             recognition.onresult = (event) => {
-                if (appState.mode === 'speaking' || appState.mode === 'thinking' || Date.now() < ignoreSpeechUntil) return;
+                if (appState.mode === 'thinking' || Date.now() < ignoreSpeechUntil) return;
+
+                if (appState.mode === 'speaking') {
+                    let heard = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) heard += ' ' + (event.results[i][0]?.transcript || '');
+                    if (isInterruptPhrase(heard)) interruptSpeech();
+                    return;
+                }
 
                 let interimText = '';
                 let finalText = '';
@@ -2415,7 +2411,7 @@
                 document.getElementById('userSpeechBox').classList.remove('hidden');
                 document.getElementById('userTranscriptText').textContent = spoken;
 
-                if (wakePending || hasWakeWord(spoken)) {
+                if (appState.mode !== 'speaking' && (wakePending || hasWakeWord(spoken))) {
                     if (!wakePending) {
                         wakePending = { finals: '', interim: '', timer: null };
                         if (appState.musicPlaying && !appState.musicPausedByUser) setMusicDucked(true);
@@ -2425,11 +2421,11 @@
                     clearTimeout(wakePending.timer);
                     const heard = `${wakePending.finals} ${wakePending.interim}`;
                     const done = !interimText.trim() && stripWakeWord(heard).length > 2;
-                    wakePending.timer = setTimeout(flushWakePending, done ? 250 : 850);
+                    wakePending.timer = setTimeout(flushWakePending, done ? 250 : 900);
                     return;
                 }
 
-                if (appState.directCommandWindow && finalText.trim()) {
+                if (appState.mode !== 'speaking' && appState.directCommandWindow && finalText.trim()) {
                     clearDirectWindow();
                     const cmd = stripWakeWord(finalText) || finalText.trim();
                     processCommand(cmd);
@@ -2449,8 +2445,8 @@
                     return;
                 }
 
-                if ((appState.continuousWakeWord || appState.directCommandWindow) && appState.mode !== 'speaking') {
-                    restartTimeout = setTimeout(() => safeStartRecognition(), 250);
+                if (appState.continuousWakeWord || appState.directCommandWindow) {
+                    restartTimeout = setTimeout(() => safeStartRecognition(), 150);
                 } else if (appState.mode === 'listening') {
                     setSaloumState('idle');
                 }
@@ -2460,12 +2456,12 @@
                 isRecognizing = false;
                 clearRestartTimeout();
 
-                if (appState.micBlocked || appState.mode === 'speaking' || appState.mode === 'thinking') {
+                if (appState.micBlocked || (appState.mode === 'speaking' && !appState.continuousWakeWord) || appState.mode === 'thinking') {
                     return;
                 }
 
                 if (appState.continuousWakeWord || appState.directCommandWindow) {
-                    restartTimeout = setTimeout(() => safeStartRecognition(), 220);
+                    restartTimeout = setTimeout(() => safeStartRecognition(), 140);
                 } else if (appState.mode === 'listening') {
                     setSaloumState('idle');
                 }
@@ -2494,7 +2490,7 @@
             updateWakeWordUI();
             populateVoiceSelectOptions();
             if (config.keepScreenAwake) requestScreenWakeLock();
-            setTimeout(() => safeStartRecognition(), 350);
+            setTimeout(() => safeStartRecognition(), 250);
         });
 
         async function activateManualListening() {
@@ -2522,7 +2518,7 @@
             setSaloumState('listening', `سامعك يا ${config.userName}.. قول أمرك!`);
             if (isRecognizing) {
                 try { recognition.stop(); } catch (e) {}
-                setTimeout(() => safeStartRecognition(), 200);
+                setTimeout(() => safeStartRecognition(), 120);
             } else {
                 safeStartRecognition();
             }
@@ -2572,13 +2568,16 @@
 
         function resumeListeningAfterSpeech() {
             clearSpeechWatchdog();
+            if (appState.mode === 'speaking' && recognition && isRecognizing) {
+                try { recognition.abort(); } catch (e) {}
+            }
             setSaloumState('idle');
             if (!appState.musicPausedByUser && appState.musicPlaying) {
                 setMusicDucked(awaitingCommand || Boolean(wakePending));
                 ensureMusicKeepsPlaying(false);
             }
-            if ((appState.continuousWakeWord || appState.directCommandWindow) && recognition && !appState.micBlocked && !isRecognizing) {
-                restartTimeout = setTimeout(() => safeStartRecognition(), 250);
+            if ((appState.continuousWakeWord || appState.directCommandWindow) && recognition && !appState.micBlocked) {
+                restartTimeout = setTimeout(() => safeStartRecognition(), 150);
             }
         }
 
@@ -2666,11 +2665,6 @@
 
             clearRestartTimeout();
             clearSpeechWatchdog();
-            if (recognition && isRecognizing) {
-                try { recognition.abort(); } catch (e) {}
-                isRecognizing = false;
-            }
-
             const gen = ++speechGen;
             speechAborted = false;
             if (cancelAudioWait) cancelAudioWait();
@@ -2680,6 +2674,7 @@
             }
 
             setSaloumState('speaking');
+            if (appState.continuousWakeWord) safeStartRecognition();
 
             if (config.ttsEngine === 'piper') {
                 cloudSpeechPending = true;
@@ -2701,17 +2696,12 @@
             }
 
             if (config.ttsEngine === 'device') {
-                await speakWithDeviceSynth(text);
+                const okDevice = await speakWithDeviceSynth(text);
                 if (gen !== speechGen) return;
-                resumeListeningAfterSpeech();
-                return;
-            }
-
-            const spokeDeviceFirst = await speakWithDeviceSynth(text);
-            if (gen !== speechGen) return;
-            if (spokeDeviceFirst) {
-                resumeListeningAfterSpeech();
-                return;
+                if (okDevice) {
+                    resumeListeningAfterSpeech();
+                    return;
+                }
             }
 
             let spokeCloud = false;
@@ -2720,11 +2710,23 @@
                 if (config.ttsEngine === 'gemini' || config.ttsEngine === 'auto') {
                     spokeCloud = await trySpeakWithGeminiAudio(text);
                 }
-                if (!spokeCloud && gen === speechGen && (config.ttsEngine === 'openai' || config.ttsEngine === 'auto')) {
+                if (!spokeCloud && gen === speechGen && (config.ttsEngine === 'openai' || (config.ttsEngine === 'auto' && !config.apiKey))) {
                     spokeCloud = await trySpeakWithOpenAiAudio(text);
                 }
             } finally {
                 if (gen === speechGen) cloudSpeechPending = false;
+            }
+            if (gen !== speechGen) return;
+            if (spokeCloud) {
+                resumeListeningAfterSpeech();
+                return;
+            }
+
+            const voiceLocked = config.apiKey && ['auto', 'gemini'].includes(config.ttsEngine);
+            if (voiceLocked) {
+                showToast('الصوت مش متاح دلوقتي، الرد مكتوب قدامك');
+            } else if (config.ttsEngine !== 'device') {
+                await speakWithDeviceSynth(text);
             }
             if (gen !== speechGen) return;
             resumeListeningAfterSpeech();
@@ -3079,20 +3081,13 @@
                 return;
             }
 
-            if (config.apiKey || DEFAULT_ENV_API_KEY || config.openaiApiKey) {
+            if (config.apiKey || config.openaiApiKey) {
                 try {
                     const aiReply = await askAiSaloum(commandText, dt);
                     finishResponse(aiReply, true, commandText);
                     return;
                 } catch (err) {
-                    const reason = err?.message ? ` (${err.message})` : '';
-                    finishResponse(
-                        navigator.onLine
-                            ? `مش عارف أوصل للذكاء الاصطناعي دلوقتي${reason}.`
-                            : 'النت فاصل عندك يا حبيبي.',
-                        true,
-                        ''
-                    );
+                    finishResponse(navigator.onLine ? 'مش عارف أوصل لـ Gemini دلوقتي. اتأكد من المفتاح أو جرب كمان شوية.' : 'النت فاصل عندك يا حبيبي.', true, '');
                     return;
                 }
             }
@@ -3250,27 +3245,20 @@
                 (appState.musicPlaying && !appState.musicPausedByUser ? `Music playing now: ${document.getElementById('currentTrackTitle')?.textContent}. ` : 'No music playing. ') +
                 `Your reply is spoken aloud: one or two short sentences for chat, up to four if the user asks you to explain something. Never use emojis or markdown symbols.`;
 
-            const errors = [];
-            const geminiKey = (config.apiKey || DEFAULT_ENV_API_KEY || '').trim();
-            const openaiKey = (config.openaiApiKey || '').trim();
-
-            if (geminiKey) {
-                for (const model of ['gemini-2.5-flash', 'gemini-2.5-flash-lite']) {
+            if (config.apiKey) {
+                for (const model of ['gemini-3.8-flash', 'gemini-3.5-flash-lite']) {
                     try {
                         const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
                             method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey },
-                            signal: AbortSignal.timeout(12000),
+                            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': config.apiKey.trim() },
                             body: JSON.stringify({
                                 contents: [{ parts: [{ text: `${systemPrompt} Use the provided tools when the user wants something done or needs weather or prayer times; you may call several. Current device state: ${JSON.stringify(appState.devices)}.\n${recentContext}\nUser: ${userPrompt}` }] }],
+                                generationConfig: { thinkingConfig: { thinkingLevel: 'low' } },
                                 tools: [{ functionDeclarations: SALOUM_TOOLS }]
                             })
                         });
-                        const data = await resp.json().catch(() => ({}));
-                        if (!resp.ok) {
-                            errors.push(`${model}: ${data?.error?.message || `HTTP ${resp.status}`}`);
-                            continue;
-                        }
+                        if (!resp.ok) { console.warn('Gemini', model, resp.status); continue; }
+                        const data = await resp.json();
                         const calls = (data?.candidates?.[0]?.content?.parts || []).filter(p => p.functionCall);
                         if (calls.length) {
                             const results = [];
@@ -3280,49 +3268,39 @@
                         const reply = (data?.candidates?.[0]?.content?.parts || [])
                             .filter(p => p.text && !p.thought).map(p => p.text).join('');
                         if (reply) return reply.replace(/[*#_`~]/g, '').trim();
-                        errors.push(`${model}: رد فاضي`);
-                    } catch (e) {
-                        errors.push(`${model}: ${e?.message || 'خطأ اتصال'}`);
-                    }
+                    } catch (e) { console.warn('Gemini', model, e); }
                 }
             }
 
-            if (openaiKey) {
-                try {
-                    const resp = await fetch('https://api.openai.com/v1/chat/completions', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${openaiKey}`
-                        },
-                        signal: AbortSignal.timeout(12000),
-                        body: JSON.stringify({
-                            model: 'gpt-4o-mini',
-                            messages: [
-                                { role: 'system', content: systemPrompt },
-                                { role: 'user', content: userPrompt }
-                            ]
-                        })
-                    });
-                    const data = await resp.json().catch(() => ({}));
-                    if (resp.ok) {
-                        const reply = data?.choices?.[0]?.message?.content;
-                        if (reply) return reply.replace(/[*#_`~]/g, '').trim();
-                    } else {
-                        errors.push(`OpenAI: ${data?.error?.message || `HTTP ${resp.status}`}`);
-                    }
-                } catch (e) {
-                    errors.push(`OpenAI: ${e?.message || 'خطأ اتصال'}`);
+            if (config.openaiApiKey) {
+                const resp = await fetch('https://api.openai.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${config.openaiApiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: 'gpt-4o-mini',
+                        messages: [
+                            { role: 'system', content: systemPrompt },
+                            { role: 'user', content: userPrompt }
+                        ]
+                    })
+                });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    const reply = data?.choices?.[0]?.message?.content;
+                    if (reply) return reply.replace(/[*#_`~]/g, '').trim();
                 }
             }
 
-            throw new Error(errors.join(' | ') || 'No AI response');
+            throw new Error('No AI response');
         }
 
         function openSettings() {
             populateVoiceSelectOptions();
             document.getElementById('settingUserName').value = config.userName;
-            document.getElementById('settingTtsEngine').value = config.ttsEngine || 'auto';
+            document.getElementById('settingTtsEngine').value = config.ttsEngine || 'piper';
             document.getElementById('settingGeminiVoice').value = config.geminiVoice || 'Kore';
             document.getElementById('settingOpenaiVoice').value = config.openaiVoice || 'coral';
             document.getElementById('settingVoiceName').value = config.preferredVoiceName || 'AUTO_HUMAN_BEST';
@@ -3345,7 +3323,7 @@
 
         function saveSettings() {
             config.userName = (document.getElementById('settingUserName').value || 'إسلام').trim();
-            config.ttsEngine = document.getElementById('settingTtsEngine').value || 'auto';
+            config.ttsEngine = document.getElementById('settingTtsEngine').value || 'piper';
             config.geminiVoice = document.getElementById('settingGeminiVoice').value || 'Kore';
             config.openaiVoice = document.getElementById('settingOpenaiVoice').value || 'coral';
             config.preferredVoiceName = document.getElementById('settingVoiceName').value || 'AUTO_HUMAN_BEST';
